@@ -1,5 +1,7 @@
 const { detectSpendingAnomalies, detectMissingEntries } = require('./anomalyService');
 const { computeForecast } = require('./cashFlowService');
+const aiService = require('./aiService');
+const logger = require('../config/logger');
 
 /**
  * Builds a natural-language advisory statement based on forecast and anomalies.
@@ -69,12 +71,35 @@ const getUnifiedAdvisory = async (userId, settings = { sensitivity: 3 }) => {
     });
 
     // 3. Synthesize insights
-    const advisoryStatement = buildAdvisory(forecast, anomalies, missingEntries);
+    let advisoryStatement = buildAdvisory(forecast, anomalies, missingEntries);
+    let aiGenerated = false;
+
+    // When cloud AI is configured, prefer a generated insight but always fall
+    // back to the deterministic template above on any failure.
+    if (aiService.isEnabled()) {
+        try {
+            const aiStatement = await aiService.generateInsight({
+                summary: forecast.summaryMetrics,
+                warnings: forecast.warnings,
+                anomalies,
+                missingEntries,
+                userId,
+            });
+            if (aiStatement) {
+                advisoryStatement = aiStatement;
+                aiGenerated = true;
+            }
+        } catch (error) {
+            logger.warn('AI advisory generation failed, using template:', error.message);
+        }
+    }
+
     const dailyBalancesWithBands = computeConfidenceBands(forecast.dailyBalances, anomalies.length);
 
     return {
         success: true,
         advisoryStatement,
+        aiGenerated,
         forecast: {
             ...forecast,
             dailyBalances: dailyBalancesWithBands

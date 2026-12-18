@@ -50,5 +50,24 @@ module.exports = {
         USER: process.env.SMTP_USER,
         PASS: process.env.SMTP_PASS,
         FROM: process.env.SMTP_FROM
+    },
+
+    // Cloud AI Configuration (optional — features degrade gracefully when unset)
+    AI: {
+        API_KEY: process.env.AI_API_KEY || '',
+        BASE_URL: process.env.AI_BASE_URL || 'https://api.openai.com/v1',
+        MODEL: process.env.AI_MODEL || 'gpt-4o-mini',
+        CHEAP_MODEL: process.env.AI_CHEAP_MODEL || process.env.AI_MODEL || 'gpt-4o-mini',
+        MONTHLY_CALL_LIMIT: parseInt(process.env.AI_MONTHLY_CALL_LIMIT || '200', 10),
+        ENABLED: process.env.AI_FEATURES_ENABLED !== 'false',
+        TIMEOUT_MS: parseInt(process.env.AI_TIMEOUT_MS || '20000', 10),
+    },
+
+    // Telegram Bot Configuration (optional)
+    TELEGRAM: {
+        BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN || '',
+        BOT_USERNAME: process.env.TELEGRAM_BOT_USERNAME || '',
+        WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET || '',
+        POLLING: process.env.TELEGRAM_POLLING === 'true',
     }
 };

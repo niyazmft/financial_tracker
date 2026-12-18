@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
-import { 
-    onAuthStateChanged, 
-    signInWithEmailAndPassword, 
-    createUserWithEmailAndPassword, 
+import {
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
     signOut as firebaseSignOut,
     GoogleAuthProvider,
     signInWithPopup,
@@ -16,6 +16,20 @@ import {
 } from 'firebase/auth';
 import { getFirebaseAuth } from '../services/firebase';
 import { api } from '../services/api';
+import { mapAuthError } from '../services/authErrors';
+
+// Module-level single-flight guard so App.vue and the router guard cannot
+// initialise Firebase/auth concurrently.
+let initPromise = null;
+
+/**
+ * Store a friendly error message and rethrow it so callers can display it.
+ */
+const failWith = (store, err) => {
+    const message = mapAuthError(err);
+    store.error = message;
+    throw new Error(message);
+};
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -28,13 +42,26 @@ export const useAuthStore = defineStore('auth', {
 
     actions: {
         async init() {
+            if (this.authReady && this._auth) {
+                return this.user;
+            }
+            if (initPromise) {
+                return initPromise;
+            }
+            initPromise = this._init().finally(() => {
+                initPromise = null;
+            });
+            return initPromise;
+        },
+
+        async _init() {
             try {
                 // We use a temporary api instance without token to get config
                 const tempApi = api(() => null);
                 const config = await tempApi.getFirebaseConfig();
-                
+
                 this._auth = await getFirebaseAuth(config);
-                
+
                 return new Promise((resolve) => {
                     onAuthStateChanged(this._auth, (user) => {
                         this.user = user;
@@ -57,8 +84,7 @@ export const useAuthStore = defineStore('auth', {
             try {
                 await signInWithEmailAndPassword(this._auth, email, password);
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             } finally {
                 this.loading = false;
             }
@@ -70,8 +96,7 @@ export const useAuthStore = defineStore('auth', {
                 const provider = new GoogleAuthProvider();
                 await signInWithPopup(this._auth, provider);
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             } finally {
                 this.loading = false;
             }
@@ -82,7 +107,7 @@ export const useAuthStore = defineStore('auth', {
             try {
                 const userCredential = await createUserWithEmailAndPassword(this._auth, email, password);
                 this.user = userCredential.user; // Update state immediately
-                
+
                 // Send welcome email
                 try {
                     const authenticatedApi = api(() => this.getToken());
@@ -92,8 +117,7 @@ export const useAuthStore = defineStore('auth', {
                     // We don't throw here to avoid blocking the registration flow
                 }
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             } finally {
                 this.loading = false;
             }
@@ -104,8 +128,7 @@ export const useAuthStore = defineStore('auth', {
                 await firebaseSignOut(this._auth);
                 this.user = null;
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             }
         },
 
@@ -120,8 +143,7 @@ export const useAuthStore = defineStore('auth', {
             try {
                 await sendPasswordResetEmail(this._auth, email);
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             }
         },
 
@@ -129,8 +151,7 @@ export const useAuthStore = defineStore('auth', {
             try {
                 return await verifyPasswordResetCode(this._auth, oobCode);
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             }
         },
 
@@ -138,8 +159,7 @@ export const useAuthStore = defineStore('auth', {
             try {
                 await confirmPasswordReset(this._auth, oobCode, newPassword);
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             }
         },
 
@@ -150,8 +170,7 @@ export const useAuthStore = defineStore('auth', {
                 // Refresh user state
                 this.user = { ...this._auth.currentUser };
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             }
         },
 
@@ -162,8 +181,7 @@ export const useAuthStore = defineStore('auth', {
                 await reauthenticateWithCredential(this.user, credential);
                 await updatePassword(this.user, newPassword);
             } catch (err) {
-                this.error = err.message;
-                throw err;
+                failWith(this, err);
             }
         }
     }

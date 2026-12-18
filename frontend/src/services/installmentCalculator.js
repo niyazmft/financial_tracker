@@ -4,7 +4,7 @@
 
 export function parseAmount(value) {
     const parsed = typeof value === 'string' ? parseFloat(value) : value;
-    return isNaN(parsed) ? 0 : Math.round(parsed * 100) / 100;
+    return Number.isNaN(parsed) ? 0 : Math.round(parsed * 100) / 100;
 }
 
 function addDaysToDate(date, days) {

@@ -50,6 +50,7 @@
     "csv-parser": "^3.2.1",
     "dotenv": "^16.6.1",
     "express": "^4.22.1",
+    "express-rate-limit": "^8.7.6",
     "firebase": "^12.15.0",
     "firebase-admin": "^13.10.0",
     "handlebars": "^4.7.10",

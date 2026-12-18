@@ -38,6 +38,7 @@ desktop.ini
 
 # Uploads & Data
 backend/uploads/
+backend/data/
 database/
 *.db
 *.sqlite

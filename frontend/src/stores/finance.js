@@ -137,9 +137,11 @@ export const useFinanceStore = defineStore('finance', {
                      if (response.summary) {
                          summary.successful += response.summary.successful;
                          summary.failed += response.summary.failed;
-                         if (response.summary.importErrors) {
-                             summary.errors.push(...response.summary.importErrors);
-                         }
+                         const batchErrors = [
+                             ...(response.summary.validationErrors || []),
+                             ...(response.summary.importErrors || []),
+                         ];
+                         summary.errors.push(...batchErrors);
                      } else if (response.success) {
                          summary.successful += batch.length;
                      } else {

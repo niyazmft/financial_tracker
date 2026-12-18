@@ -1,4 +1,5 @@
 const transactionService = require('../services/transactionService');
+const categoryService = require('../services/categoryService');
 const nocodbService = require('../services/nocodbService');
 const emailService = require('../services/emailService');
 const admin = require('../config/firebase');
@@ -79,7 +80,7 @@ const _getOrCreateUserSettings = async (userId) => {
     }
 
     // If no settings exist, create a new record with default values
-    return nocodbService.createRecord(USER_SETTINGS_TABLE_ID, {
+    const createdSettings = await nocodbService.createRecord(USER_SETTINGS_TABLE_ID, {
         user_id: userId,
         monthly_income_estimate: 0,
         currency: env.DEFAULT_CURRENCY,
@@ -87,6 +88,13 @@ const _getOrCreateUserSettings = async (userId) => {
         anomaly_detection_sensitivity: 3,
         onboarding_completed: false
     });
+
+    // Give brand-new users a starter set of categories so they can immediately
+    // add transactions, import CSVs and create budgets. Best-effort: a failure
+    // here must never block account/settings creation.
+    await categoryService.ensureDefaultCategories(userId);
+
+    return createdSettings;
 };
 
 const getFirebaseConfig = catchAsync(async (_req, res) => {

@@ -100,7 +100,7 @@ const deleteCategory = catchAsync(async (req, res, next) => {
     if (!targetCategoryId) {
         return next(new AppError('targetCategoryId is required for merging', 400));
     }
-    if (id == targetCategoryId) {
+    if (String(id) === String(targetCategoryId)) {
         return next(new AppError('Cannot merge a category into itself', 400));
     }
 
@@ -117,14 +117,16 @@ const deleteCategory = catchAsync(async (req, res, next) => {
     }
 
     // 2. Re-assign records in bank_statements
-    const statementsToUpdate = (await nocodbService.getRecords(BANK_STATEMENTS, { where: `(categories_id,eq,${id})` })).list || [];
+    const statementsResponse = await nocodbService.getRecords(BANK_STATEMENTS, { where: `(categories_id,eq,${id})` });
+    const statementsToUpdate = statementsResponse.list || [];
     if (statementsToUpdate.length > 0) {
         const updatePayload = statementsToUpdate.map(r => ({ Id: r.Id, categories_id: targetCategoryId }));
         await nocodbService.updateRecord(BANK_STATEMENTS, updatePayload);
     }
 
     // 3. Re-assign records in items
-    const itemsToUpdate = (await nocodbService.getRecords(ITEMS, { where: `(categories_id,eq,${id})` })).list || [];
+    const itemsResponse = await nocodbService.getRecords(ITEMS, { where: `(categories_id,eq,${id})` });
+    const itemsToUpdate = itemsResponse.list || [];
     if (itemsToUpdate.length > 0) {
         const updatePayload = itemsToUpdate.map(r => ({ Id: r.Id, categories_id: targetCategoryId }));
         await nocodbService.updateRecord(ITEMS, updatePayload);

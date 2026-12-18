@@ -71,8 +71,8 @@ const buildFinanceDataEndpoints = (request) => ({
 
 const buildNocodbResourcesEndpoints = (request) => ({
     fetchCategories: (params = null, signal) => {
-    let url = `${API_BASE}/nocodb/categories`;
-    if (params) url += `?${new URLSearchParams(params).toString()}`;
+    const query = { includeGlobal: 'true', ...(params || {}) };
+    const url = `${API_BASE}/nocodb/categories?${new URLSearchParams(query).toString()}`;
     return request(url, { signal });
     },
     fetchCategoryTypes: (signal) => request(`${API_BASE}/nocodb/categories/types`, { signal })
@@ -258,6 +258,46 @@ const buildAnomaliesEndpoints = (request) => ({
     fetchAdvisory: (signal) => request(`${API_BASE}/anomalies/advisory`, { signal })
 });
 
+const buildDemoDataEndpoints = (request) => ({
+    seedDemoData: (signal) => request(`${API_BASE}/demo-data`, { method: 'POST', signal }),
+    clearDemoData: (signal) => request(`${API_BASE}/demo-data`, { method: 'DELETE', signal })
+});
+
+const buildAiEndpoints = (request) => ({
+    aiStatus: (signal) => request(`${API_BASE}/ai/status`, { signal }),
+    aiCsvMapping: (headers, sampleRows, signal) => request(`${API_BASE}/ai/csv-mapping`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ headers, sampleRows }),
+    signal
+    }),
+    aiSuggestCategories: (transactions, signal) => request(`${API_BASE}/ai/suggest-categories`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ transactions }),
+    signal
+    }),
+    aiAsk: (question, signal) => request(`${API_BASE}/ai/ask`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+    signal
+    }),
+    aiBudgetDraft: (signal) => request(`${API_BASE}/ai/budget-draft`, { method: 'POST', signal }),
+    aiParseExpense: (text, signal) => request(`${API_BASE}/ai/parse-expense`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+    signal
+    })
+});
+
+const buildTelegramEndpoints = (request) => ({
+    getTelegramStatus: (signal) => request(`${API_BASE}/telegram/status`, { signal }),
+    createTelegramLinkCode: (signal) => request(`${API_BASE}/telegram/link-code`, { method: 'POST', signal }),
+    unlinkTelegram: (signal) => request(`${API_BASE}/telegram/link`, { method: 'DELETE', signal })
+});
+
 export const api = (getToken) => {
 
     const request = (url, options) => authenticatedRequest(url, options, getToken);
@@ -276,6 +316,9 @@ export const api = (getToken) => {
         ...buildSettingsEndpoints(request),
         ...buildTaggingRulesEndpoints(request),
         ...buildSavingsGoalsEndpoints(request),
-        ...buildAnomaliesEndpoints(request)
+        ...buildAnomaliesEndpoints(request),
+        ...buildDemoDataEndpoints(request),
+        ...buildAiEndpoints(request),
+        ...buildTelegramEndpoints(request)
     };
 };

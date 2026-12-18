@@ -1,5 +1,8 @@
 const nocodbService = require('./nocodbService');
 const env = require('../config/env');
+const logger = require('../config/logger');
+const { DEFAULT_CATEGORIES } = require('../config/defaultCategories');
+const { normalizeTurkishChars } = require('../utils/validationUtils');
 
 const { NOCODB } = env;
 
@@ -13,7 +16,7 @@ async function getCategories() {
     try {
         const tableId = NOCODB.TABLES.CATEGORIES;
         if (!tableId) {
-            console.warn('Missing CATEGORIES_TABLE_ID, using fallback.');
+            logger.warn('Missing CATEGORIES_TABLE_ID, using fallback.');
             return [];
         }
         const response = await nocodbService.getRecords(tableId, { limit: 1000 });
@@ -43,7 +46,7 @@ async function fetchCategoriesFromDB(verifiedUserId) {
     try {
         const categoriesTableId = NOCODB.TABLES.CATEGORIES;
         if (!categoriesTableId) {
-            console.warn('Missing CATEGORIES_TABLE_ID, using fallback.');
+            logger.warn('Missing CATEGORIES_TABLE_ID, using fallback.');
             return null;
         }
         
@@ -116,6 +119,81 @@ async function getEarningCategoryIds(verifiedUserId) {
 }
 
 /**
+ * Create the starter category set for a user who has no categories yet.
+ * Idempotent: does nothing when the user already has at least one category.
+ * Failures are logged and swallowed so account creation is never blocked.
+ *
+ * @param {string} verifiedUserId
+ * @returns {Promise<{created: number}>}
+ */
+async function ensureDefaultCategories(verifiedUserId) {
+    const tableId = NOCODB.TABLES.CATEGORIES;
+    if (!tableId || !verifiedUserId) return { created: 0 };
+
+    try {
+        const existing = await nocodbService.getRecords(tableId, {
+            where: `(user_id,eq,${verifiedUserId})`,
+            limit: 1,
+        });
+        if ((existing.list || []).length > 0) {
+            return { created: 0 };
+        }
+
+        let created = 0;
+        for (const category of DEFAULT_CATEGORIES) {
+            await nocodbService.createRecord(tableId, {
+                category_name: category.name,
+                type: category.type,
+                user_id: verifiedUserId,
+            });
+            created += 1;
+        }
+
+        clearCategoryCache();
+        return { created };
+    } catch (error) {
+        console.error('Failed to create default categories:', error.message);
+        return { created: 0 };
+    }
+}
+
+/**
+ * Resolve a category name to an existing category, creating it when missing.
+ * Used by conversational entry (Telegram/AI) and demo-data seeding.
+ *
+ * @param {string} verifiedUserId
+ * @param {string} categoryName
+ * @param {'spending'|'earning'} [type]
+ * @returns {Promise<{id: number, name: string}>}
+ */
+async function getOrCreateCategoryByName(verifiedUserId, categoryName, type = 'spending') {
+    const desiredName = (categoryName || '').trim() || 'Other';
+    const categoriesData = await fetchCategoriesFromDB(verifiedUserId);
+    const mapping = categoriesData ? categoriesData.mapping : {};
+    const normalized = normalizeTurkishChars(desiredName.toLowerCase());
+
+    for (const [id, name] of Object.entries(mapping)) {
+        if (normalizeTurkishChars(String(name).toLowerCase()) === normalized) {
+            return { id: parseInt(id, 10), name };
+        }
+    }
+
+    const tableId = NOCODB.TABLES.CATEGORIES;
+    if (!tableId) {
+        throw new Error('Categories table is not configured.');
+    }
+
+    const created = await nocodbService.createRecord(tableId, {
+        category_name: desiredName,
+        type,
+        user_id: verifiedUserId,
+    });
+    clearCategoryCache();
+
+    return { id: created.Id, name: desiredName };
+}
+
+/**
  * Clear the category cache (mainly for testing purposes).
  */
 function clearCategoryCache() {
@@ -128,5 +206,7 @@ module.exports = {
     getCategoryMapping,
     getSpendingCategoryIds,
     getEarningCategoryIds,
+    ensureDefaultCategories,
+    getOrCreateCategoryByName,
     clearCategoryCache,
 };

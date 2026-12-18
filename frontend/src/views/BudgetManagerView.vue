@@ -72,6 +72,15 @@
               class="w-full mt-2"
               @click="handleCreateBudget"
             />
+            <Button
+              label="Suggest budgets from my spending"
+              icon="pi pi-sparkles"
+              severity="secondary"
+              outlined
+              :loading="draftingSuggestions"
+              class="w-full"
+              @click="openSuggestions"
+            />
           </div>
         </template>
       </Card>
@@ -208,6 +217,68 @@
         />
       </template>
     </Dialog>
+
+    <!-- Suggested budgets dialog (calculated; AI-refined when configured) -->
+    <Dialog
+      v-model:visible="showSuggestions"
+      header="Suggested Monthly Budgets"
+      modal
+      :style="{ width: '34rem' }"
+      :breakpoints="{ '641px': '95vw' }"
+    >
+      <div
+        v-if="suggestions.length === 0"
+        class="text-sm text-text-sub"
+      >
+        Not enough spending history yet. Import some transactions first.
+      </div>
+      <div
+        v-else
+        class="flex flex-col gap-3"
+      >
+        <p class="text-sm text-text-sub">
+          Based on your last 3 months of spending ({{ suggestionMethod === 'ai' ? 'AI-refined' : 'calculated' }}).
+          Adjust or remove any you don't want.
+        </p>
+        <div
+          v-for="(suggestion, index) in suggestions"
+          :key="suggestion.categoryId"
+          class="flex items-center justify-between gap-2"
+        >
+          <span class="capitalize text-sm">{{ suggestion.categoryName }}</span>
+          <div class="flex items-center gap-2">
+            <InputNumber
+              v-model="suggestion.monthlyAmount"
+              mode="currency"
+              :currency="currency"
+              :locale="currencyLocale"
+            />
+            <Button
+              icon="pi pi-times"
+              text
+              rounded
+              severity="danger"
+              :aria-label="'Remove ' + suggestion.categoryName"
+              @click="suggestions.splice(index, 1)"
+            />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-2">
+          <Button
+            label="Cancel"
+            text
+            severity="secondary"
+            @click="showSuggestions = false"
+          />
+          <Button
+            label="Create these budgets"
+            icon="pi pi-check"
+            :loading="applyingSuggestions"
+            @click="applySuggestions"
+          />
+        </div>
+      </div>
+    </Dialog>
   </div>
 </template>
 
@@ -239,6 +310,11 @@ const loadingBudgets = ref(false);
 const isCreating = ref(false);
 const isUpdating = ref(false);
 const showEditModal = ref(false);
+const showSuggestions = ref(false);
+const suggestions = ref([]);
+const suggestionMethod = ref('calculated');
+const draftingSuggestions = ref(false);
+const applyingSuggestions = ref(false);
 
 const currency = computed(() => settingsStore.currency);
 const currencyLocale = computed(() => utils.getCurrencyLocale(currency.value));
@@ -328,6 +404,44 @@ const handleCreateBudget = async () => {
         toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to create budget', life: 3000 });
     } finally {
         isCreating.value = false;
+    }
+};
+
+const openSuggestions = async () => {
+    draftingSuggestions.value = true;
+    try {
+        const response = await api.aiBudgetDraft();
+        suggestions.value = (response.suggestions || []).map(s => ({ ...s }));
+        suggestionMethod.value = response.method || 'calculated';
+        showSuggestions.value = true;
+    } catch {
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Could not suggest budgets', life: 3000 });
+    } finally {
+        draftingSuggestions.value = false;
+    }
+};
+
+const applySuggestions = async () => {
+    applyingSuggestions.value = true;
+    try {
+        let created = 0;
+        for (const suggestion of suggestions.value) {
+            if (!suggestion.categoryId || !suggestion.monthlyAmount) continue;
+            await api.createBudget({
+                categories_id: suggestion.categoryId,
+                target_amount: suggestion.monthlyAmount,
+                start_date: utils.formatDateForInput(createForm.start_date),
+                end_date: utils.formatDateForInput(createForm.end_date)
+            });
+            created += 1;
+        }
+        showSuggestions.value = false;
+        await fetchBudgets();
+        toast.add({ severity: 'success', summary: 'Budgets created', detail: `${created} budget(s) created`, life: 3000 });
+    } catch {
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Failed to create budgets', life: 3000 });
+    } finally {
+        applyingSuggestions.value = false;
     }
 };
 
