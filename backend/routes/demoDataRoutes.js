@@ -1,16 +1,16 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 const demoDataController = require('../controllers/demoDataController');
 const { authenticateToken } = require('../middleware/authMiddleware');
-const createRateLimiter = require('../middleware/rateLimiter');
 
-const demoDataRateLimiter = createRateLimiter({
+const demoDataRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 30,
+    limit: 30,
+    message: { status: 'error', message: 'Too many requests, please try again later.' },
 });
 
 router.use(demoDataRateLimiter);
-// codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
 router.use(authenticateToken);
 
 router.post('/demo-data', demoDataController.seedDemoData);

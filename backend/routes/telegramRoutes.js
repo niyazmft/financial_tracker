@@ -1,12 +1,13 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 const telegramController = require('../controllers/telegramController');
 const { authenticateToken } = require('../middleware/authMiddleware');
-const createRateLimiter = require('../middleware/rateLimiter');
 
-const telegramRateLimiter = createRateLimiter({
+const telegramRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 300,
+    limit: 300,
+    message: { status: 'error', message: 'Too many requests, please try again later.' },
 });
 
 // Telegram calls this endpoint directly; authenticity is checked via
@@ -14,7 +15,6 @@ const telegramRateLimiter = createRateLimiter({
 router.post('/webhook', telegramRateLimiter, telegramController.receiveWebhook);
 
 router.use(telegramRateLimiter);
-// codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
 router.use(authenticateToken);
 
 router.get('/status', telegramController.getStatus);
