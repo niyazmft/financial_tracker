@@ -23,14 +23,14 @@ export function useFinance() {
     if (value === 'N/A' || value === null) return 'hidden';
     if (typeof value === 'string' && value.includes('%')) {
       const num = parseFloat(value);
-      if (isNaN(num)) return 'text-text-sub';
+      if (Number.isNaN(num)) return 'text-text-sub';
       if (num > 0) return 'text-success';
       if (num < 0) return 'text-danger';
       return 'text-text-sub';
     }
 
     const num = parseFloat(value);
-    if (isNaN(num)) return 'text-text-sub';
+    if (Number.isNaN(num)) return 'text-text-sub';
     
     if (num > 0) return 'text-success font-medium';
     if (num < 0) return 'text-danger font-medium';
@@ -43,7 +43,7 @@ export function useFinance() {
   const getExpenseTrendClass = (value) => {
     if (value === 'N/A' || value === null) return 'hidden';
     const num = parseFloat(String(value).replace(/[^0-9.-]+/g, ""));
-    if (isNaN(num)) return 'text-text-sub';
+    if (Number.isNaN(num)) return 'text-text-sub';
     if (num > 0) return 'text-danger'; // Increased spending is bad
     if (num < 0) return 'text-success'; // Decreased spending is good
     return 'text-text-sub';
@@ -54,7 +54,7 @@ export function useFinance() {
    */
   const getForecastAmountClass = (value) => {
     const numValue = parseFloat(String(value).replace(/[^0-9.-]+/g, ""));
-    if (isNaN(numValue)) return '';
+    if (Number.isNaN(numValue)) return '';
     return numValue < 0 ? 'text-danger' : 'text-text-main';
   };
 

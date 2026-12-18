@@ -75,7 +75,7 @@ function validateAndFormatDate(dateString) {
     
     // Validate the date is actually valid
     const date = new Date(formattedDate);
-    if (isNaN(date.getTime())) {
+    if (Number.isNaN(date.getTime())) {
         throw new Error(`Invalid date: '${dateString}'`);
     }
     
@@ -107,7 +107,7 @@ function validateAndFormatAmount(amountString) {
     
     const amount = parseFloat(cleanAmount);
     
-    if (isNaN(amount)) {
+    if (Number.isNaN(amount)) {
         throw new Error(`Invalid amount: '${amountString}'. Must be a valid number`);
     }
     

@@ -1,6 +1,7 @@
 import { getFirebaseAnalytics } from '../services/firebase';
 import { logEvent } from 'firebase/analytics';
 import { useApi } from '../services/apiInstance';
+import { logger } from '../services/logger';
 
 let analyticsInstance = null;
 
@@ -15,7 +16,7 @@ export function useAnalytics() {
             analyticsInstance = await getFirebaseAnalytics(config);
             return analyticsInstance;
         } catch (error) {
-            console.warn('Analytics initialization failed:', error);
+            logger.warn('Analytics initialization failed:', error);
             return null;
         }
     };
@@ -26,7 +27,7 @@ export function useAnalytics() {
             try {
                 logEvent(analytics, eventName, params);
             } catch (e) {
-                console.warn(`Failed to log event ${eventName}:`, e);
+                logger.warn(`Failed to log event ${eventName}:`, e);
             }
         }
     };

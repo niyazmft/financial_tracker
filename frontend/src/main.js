@@ -9,9 +9,10 @@ import ConfirmationService from 'primevue/confirmationservice';
 import DialogService from 'primevue/dialogservice';
 import App from './App.vue';
 import router from './router';
+import { logger } from './services/logger';
 
 // Mount the Vue App
-const appContainer = document.getElementById('app');
+const appContainer = document.querySelector('#app');
 if (appContainer) {
     const app = createApp(App);
     
@@ -32,5 +33,5 @@ if (appContainer) {
 
     app.mount('#app');
 } else {
-    console.error("Root element '#app' not found. Vue app could not be mounted.");
+    logger.error("Root element '#app' not found. Vue app could not be mounted.");
 }

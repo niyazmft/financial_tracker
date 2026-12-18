@@ -20,7 +20,7 @@ function getLookaheadDates(durationDays = 30) {
  */
 function formatDateForDisplay(dateInput) {
     const date = (dateInput instanceof Date) ? dateInput : new Date(dateInput);
-    if (isNaN(date.getTime())) { // Check for invalid date
+    if (Number.isNaN(date.getTime())) { // Check for invalid date
         return 'Invalid Date';
     }
     

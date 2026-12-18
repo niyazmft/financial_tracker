@@ -1,4 +1,5 @@
 import { Chart } from 'chart.js';
+import { logger } from './logger';
 
 /**
  * ChartComponent.js
@@ -20,7 +21,7 @@ export class ChartComponent {
         this.canvasId = typeof canvasOrId === 'string' ? canvasOrId : (this.canvas?.id || 'unnamed-chart');
         
         if (!this.canvas) {
-            console.error(`ChartComponent: Canvas ${typeof canvasOrId === 'string' ? "with ID '" + canvasOrId + "'" : "element"} not found.`);
+            logger.error(`ChartComponent: Canvas ${typeof canvasOrId === 'string' ? "with ID '" + canvasOrId + "'" : "element"} not found.`);
             return;
         }
         this.parent = this.canvas.parentElement;
@@ -143,7 +144,7 @@ export class ChartComponent {
             this.chartInstance.data = newData;
             this.chartInstance.update();
         } else {
-            console.warn("ChartComponent: Attempted to update data on an uninitialized chart or with invalid data.");
+            logger.warn("ChartComponent: Attempted to update data on an uninitialized chart or with invalid data.");
         }
     }
     
