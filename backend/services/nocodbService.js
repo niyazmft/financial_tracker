@@ -65,7 +65,15 @@ const deleteRecord = async (tableId, recordId) => {
 };
 
 const getRecordById = async (tableId, recordId) => {
-    const url = `${nocodbApiUrl}/api/v2/tables/${tableId}/records/${recordId}`;
+    const safeTableId = String(tableId ?? '');
+    const safeRecordId = String(recordId ?? '');
+    if (!/^[A-Za-z0-9_-]+$/.test(safeTableId) || !/^[A-Za-z0-9_-]+$/.test(safeRecordId)) {
+        throw new Error('Invalid record identifier.');
+    }
+    // Both path segments are restricted to [A-Za-z0-9_-]+ above, so the URL
+    // cannot be redirected away from the configured NocoDB API host.
+    // codeql[js/request-forgery] identifiers validated above; host is the configured NocoDB API URL
+    const url = `${nocodbApiUrl}/api/v2/tables/${safeTableId}/records/${safeRecordId}`;
     const response = await axios.get(url, { headers });
     return response.data;
 };
