@@ -18,6 +18,9 @@ const taggingRulesRoutes = require('./taggingRulesRoutes');
 const subscriptionRoutes = require('./subscriptionRoutes');
 const savingsGoalRoutes = require('./savingsGoalRoutes');
 const anomalyRoutes = require('./anomalyRoutes');
+const demoDataRoutes = require('./demoDataRoutes');
+const aiRoutes = require('./aiRoutes');
+const telegramRoutes = require('./telegramRoutes');
 
 router.use('/api', budgetRoutes);
 router.use('/api', cashFlowRoutes);
@@ -31,6 +34,9 @@ router.use('/api/tagging-rules', taggingRulesRoutes);
 router.use('/api/subscriptions', subscriptionRoutes);
 router.use('/api/savings-goals', savingsGoalRoutes);
 router.use('/api/anomalies', anomalyRoutes);
+router.use('/api', demoDataRoutes);
+router.use('/api/ai', aiRoutes);
+router.use('/api/telegram', telegramRoutes);
 
 const loggingRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 minutes

@@ -194,12 +194,13 @@ export const generateCsvTemplate = (headers, exampleRow = []) => {
 
 /**
  * Parses CSV text into an array of rows (arrays of strings), handling
- * quoted fields, embedded commas, escaped quotes (""), and newlines inside
+ * quoted fields, embedded delimiters, escaped quotes (""), and newlines inside
  * quotes. RFC-4180-compatible. Returns null on unbalanced quotes.
  * @param {string} text - Raw CSV text
+ * @param {string} [delimiter=","] - Field delimiter
  * @returns {string[][]|null} - Array of rows, or null if malformed
  */
-export const parseCsv = (text) => {
+export const parseCsv = (text, delimiter = ',') => {
     if (typeof text !== 'string' || text.trim() === '') return [];
 
     const rows = [];
@@ -224,7 +225,7 @@ export const parseCsv = (text) => {
             }
         } else if (char === '"') {
             inQuotes = true;
-        } else if (char === ',') {
+        } else if (char === delimiter) {
             row.push(field);
             field = '';
         } else if (char === '\n' || char === '\r') {

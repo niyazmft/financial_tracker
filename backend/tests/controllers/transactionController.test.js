@@ -57,21 +57,15 @@ describe('Transaction Controller', () => {
 
     describe('updateTransaction', () => {
         let req, res, next;
-        let mockNocodbService;
-        let mockCategoryService;
+        let mockTransactionService;
         let proxiedController;
 
         beforeEach(() => {
-            mockNocodbService = {
-                getRecordById: sinon.stub(),
-                updateRecord: sinon.stub()
-            };
-            mockCategoryService = {
-                getCategoryMapping: sinon.stub()
+            mockTransactionService = {
+                updateTransaction: sinon.stub()
             };
             proxiedController = proxyquire('../../controllers/transactionController', {
-                '../services/nocodbService': mockNocodbService,
-                '../services/categoryService': mockCategoryService,
+                '../services/transactionService': mockTransactionService,
                 '../utils/catchAsync': fn => fn
             });
 
@@ -97,37 +91,45 @@ describe('Transaction Controller', () => {
             sinon.restore();
         });
 
-        it('should send the validated fields (not the raw id) as the update payload', async () => {
-            mockNocodbService.getRecordById.resolves({ Id: 'txn1', user_id: 'user123' });
-            mockCategoryService.getCategoryMapping.resolves({ '1': 'Groceries' });
-            mockNocodbService.updateRecord.resolves({ Id: 'txn1', amount: 50 });
+        it('should delegate the update to the transaction service and return its result', async () => {
+            const updated = {
+                id: 'txn1',
+                amount: 50,
+                date: '2024-01-15',
+                bank: 'Chase',
+                category: 'Groceries',
+                description: 'Groceries'
+            };
+            mockTransactionService.updateTransaction.resolves(updated);
 
             await proxiedController.updateTransaction(req, res, next);
 
-            assert.ok(mockNocodbService.updateRecord.calledOnce);
-            const [tableId, payload] = mockNocodbService.updateRecord.firstCall.args;
-            assert.strictEqual(tableId, require('../../config/env').NOCODB.TABLES.BANK_STATEMENTS);
-            // The payload must be an object containing the Id plus the validated fields,
-            // NOT the raw id string as the entire body (the pre-fix bug).
-            assert.strictEqual(typeof payload, 'object');
-            assert.strictEqual(payload.Id, 'txn1');
-            assert.strictEqual(payload.amount, 50);
-            assert.strictEqual(payload.date, '2024-01-15');
-            assert.strictEqual(payload.categories_id, 1);
-            assert.strictEqual(payload.description, 'Groceries');
+            assert.ok(mockTransactionService.updateTransaction.calledOnce);
+            const [userId, id, body] = mockTransactionService.updateTransaction.firstCall.args;
+            assert.strictEqual(userId, 'user123');
+            assert.strictEqual(id, 'txn1');
+            assert.strictEqual(body.amount, '50.00');
+            assert.ok(res.json.calledOnce);
+            const response = res.json.firstCall.args[0];
+            assert.strictEqual(response.success, true);
+            assert.deepStrictEqual(response.transaction, updated);
             assert.ok(next.notCalled);
         });
 
-        it('should return 403 when the transaction belongs to another user', async () => {
-            mockNocodbService.getRecordById.resolves({ Id: 'txn1', user_id: 'other-user' });
+        it('should forward ownership errors from the transaction service', async () => {
+            mockTransactionService.updateTransaction.rejects(
+                new AppError('Forbidden: You do not have permission to edit this transaction.', 403)
+            );
 
-            await proxiedController.updateTransaction(req, res, next);
-
-            assert.ok(next.calledOnce);
-            const errorArg = next.firstCall.args[0];
-            assert.ok(errorArg instanceof AppError);
-            assert.strictEqual(errorArg.statusCode, 403);
-            assert.ok(mockNocodbService.updateRecord.notCalled);
+            await assert.rejects(
+                () => proxiedController.updateTransaction(req, res, next),
+                (err) => {
+                    assert.ok(err instanceof AppError);
+                    assert.strictEqual(err.statusCode, 403);
+                    return true;
+                }
+            );
+            assert.ok(res.json.notCalled);
         });
     });
 

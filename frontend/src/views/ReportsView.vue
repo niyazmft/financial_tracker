@@ -9,14 +9,30 @@
           A plain-language look at your earnings and spending over time.
         </p>
       </div>
-      <Button
-        icon="pi pi-refresh"
-        aria-label="Refresh data"
-        severity="secondary"
-        outlined
-        :loading="loading"
-        @click="loadAll"
-      />
+      <div class="flex items-center gap-2">
+        <Button
+          icon="pi pi-refresh"
+          aria-label="Refresh data"
+          severity="secondary"
+          outlined
+          :loading="loading"
+          @click="loadAll"
+        />
+        <Button
+          label="Export CSV"
+          icon="pi pi-download"
+          severity="secondary"
+          outlined
+          @click="exportCsv"
+        />
+        <Button
+          label="Print"
+          icon="pi pi-print"
+          severity="secondary"
+          outlined
+          @click="printReport"
+        />
+      </div>
     </div>
 
     <!-- Earnings summary -->
@@ -182,4 +198,38 @@ onMounted(() => {
     }
     loadAll();
 });
+
+const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+
+const exportCsv = () => {
+    const rows = [
+        ['Metric', 'Value'],
+        ['Generated', new Date().toISOString().slice(0, 10)],
+        [salary.lastMonthName || 'Last month earnings', salary.lastMonthEarnings],
+        [salary.previousMonthName || 'Previous month earnings', salary.previousMonthEarnings],
+        ['Month-over-month change (%)', salary.percentageChange],
+        ['Total spending', spending.value?.statistics?.totalSpending ?? ''],
+    ];
+
+    const monthly = spending.value?.monthlyData || spending.value?.data || [];
+    for (const entry of monthly) {
+        const label = entry.month || entry.name || entry.label;
+        const value = entry.total ?? entry.amount ?? entry.spending;
+        if (label !== undefined) rows.push([`Spending ${label}`, value ?? '']);
+    }
+
+    const categoryRows = categories.value?.categories || categories.value?.categoryData || categories.value?.data || [];
+    for (const entry of categoryRows) {
+        const label = entry.category || entry.category_name || entry.name || entry.label;
+        const value = entry.total ?? entry.amount ?? entry.spending;
+        if (label !== undefined) rows.push([`Category ${label}`, value ?? '']);
+    }
+
+    const csv = rows.map(row => row.map(csvCell).join(',')).join('\n');
+    utils.downloadFile(csv, `fintrack-report-${new Date().toISOString().slice(0, 10)}.csv`);
+};
+
+const printReport = () => {
+    window.print();
+};
 </script>

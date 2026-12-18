@@ -1,9 +1,27 @@
 <template>
   <div
-    v-if="anomalies.length > 0"
+    v-if="anomalies.length > 0 || loadError"
     class="mb-6"
   >
     <Message
+      v-if="loadError"
+      severity="warn"
+      icon="pi pi-exclamation-triangle"
+      :closable="false"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span>Couldn't load spending alerts.</span>
+        <Button
+          label="Retry"
+          size="small"
+          text
+          @click="loadAnomalies"
+        />
+      </div>
+    </Message>
+
+    <Message
+      v-if="anomalies.length > 0"
       severity="warn"
       icon="pi pi-exclamation-triangle"
     >
@@ -54,6 +72,7 @@ import Button from 'primevue/button';
 const api = useApi();
 const router = useRouter();
 const anomalies = ref([]);
+const loadError = ref(false);
 const { formatCurrency } = useFinance();
 
 const goToCategory = (categoryName) => {
@@ -64,14 +83,18 @@ const goToBudgets = () => {
   router.push('/budget_manager');
 };
 
-onMounted(async () => {
+const loadAnomalies = async () => {
+  loadError.value = false;
   try {
     const response = await api.fetchAnomalies();
     if (response.success) {
-      anomalies.value = response.anomalies;
+      anomalies.value = response.anomalies || [];
     }
   } catch (error) {
     console.error('Error fetching anomalies:', error);
+    loadError.value = true;
   }
-});
+};
+
+onMounted(loadAnomalies);
 </script>

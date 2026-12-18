@@ -113,6 +113,38 @@
 
       <SecuritySettings />
 
+      <TelegramSettings />
+
+      <Card>
+        <template #title>
+          Setup
+        </template>
+        <template #content>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-text-sub">
+              Re-run the welcome walkthrough to update your currency, income estimate and starter categories.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <Button
+                label="Remove sample data"
+                icon="pi pi-trash"
+                text
+                severity="secondary"
+                :loading="clearingDemo"
+                @click="clearDemoData"
+              />
+              <Button
+                label="Run setup again"
+                icon="pi pi-replay"
+                outlined
+                :loading="restarting"
+                @click="restartOnboarding"
+              />
+            </div>
+          </div>
+        </template>
+      </Card>
+
       <!-- Global Save Button -->
       <div class="flex justify-end pt-4 mb-20">
         <Button
@@ -132,6 +164,7 @@ import { ref, reactive, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useSettingsStore } from '../stores/settings';
+import { useApi } from '../services/apiInstance';
 import { useAnalytics } from '../composables/useAnalytics';
 import { useToast } from 'primevue/usetoast';
 
@@ -139,6 +172,7 @@ import { useToast } from 'primevue/usetoast';
 import ProfileSettings from '../components/Settings/ProfileSettings.vue';
 import TaggingRulesManager from '../components/Settings/TaggingRulesManager.vue';
 import SecuritySettings from '../components/Settings/SecuritySettings.vue';
+import TelegramSettings from '../components/Settings/TelegramSettings.vue';
 import CategoryManagerDialog from '../components/Shared/CategoryManagerDialog.vue';
 
 // PrimeVue components
@@ -152,10 +186,13 @@ import Divider from 'primevue/divider';
 const router = useRouter();
 const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
+const api = useApi();
 const { trackEvent } = useAnalytics();
 const toast = useToast();
 
 const saving = ref(false);
+const restarting = ref(false);
+const clearingDemo = ref(false);
 const showCategoryManager = ref(false);
 
 const userForm = reactive({
@@ -217,6 +254,32 @@ onMounted(async () => {
 const handleThemeChange = () => {
     settingsStore.setTheme(selectedTheme.value);
     trackEvent('change_theme', { theme: selectedTheme.value });
+};
+
+const clearDemoData = async () => {
+    clearingDemo.value = true;
+    try {
+        const response = await api.clearDemoData();
+        toast.add({ severity: 'success', summary: 'Sample data removed', detail: response.message, life: 3000 });
+    } catch (error) {
+        toast.add({ severity: 'error', summary: 'Error', detail: error.message || 'Could not remove sample data', life: 3000 });
+    } finally {
+        clearingDemo.value = false;
+    }
+};
+
+const restartOnboarding = async () => {
+    restarting.value = true;
+    try {
+        await settingsStore.updateSettings({ onboarding_completed: false });
+        settingsStore.hasCompletedOnboarding = false;
+        router.push('/dashboard');
+        toast.add({ severity: 'success', summary: 'Setup restarted', detail: 'Follow the walkthrough to update your preferences.', life: 3000 });
+    } catch {
+        toast.add({ severity: 'error', summary: 'Error', detail: 'Could not restart setup', life: 3000 });
+    } finally {
+        restarting.value = false;
+    }
 };
 
 const saveAllSettings = async () => {
