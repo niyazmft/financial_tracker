@@ -10,7 +10,8 @@ const aiRateLimiter = createRateLimiter({
 });
 
 router.use(aiRateLimiter);
-router.use(authenticateToken); // codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
+// codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
+router.use(authenticateToken);
 
 router.get('/status', aiController.getStatus);
 router.post('/csv-mapping', aiController.mapCsvColumns);

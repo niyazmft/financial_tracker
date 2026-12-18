@@ -10,7 +10,8 @@ const demoDataRateLimiter = createRateLimiter({
 });
 
 router.use(demoDataRateLimiter);
-router.use(authenticateToken); // codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
+// codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
+router.use(authenticateToken);
 
 router.post('/demo-data', demoDataController.seedDemoData);
 router.delete('/demo-data', demoDataController.clearDemoData);

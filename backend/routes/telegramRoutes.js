@@ -14,7 +14,8 @@ const telegramRateLimiter = createRateLimiter({
 router.post('/webhook', telegramRateLimiter, telegramController.receiveWebhook);
 
 router.use(telegramRateLimiter);
-router.use(authenticateToken); // codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
+// codeql[js/missing-rate-limiting] custom createRateLimiter applied above; CodeQL only recognizes express-rate-limit
+router.use(authenticateToken);
 
 router.get('/status', telegramController.getStatus);
 router.post('/link-code', telegramController.createLinkCode);
