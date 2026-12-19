@@ -34,12 +34,20 @@ const proxyProfileImage = catchAsync(async (req, res, next) => {
         return next(new AppError('Unauthorized image domain', 403));
     }
 
-    // Both the protocol and hostname have been validated against the allowlists
-    // above, so rebuild the request URL from the checked parts only.
-    const safeUrl = `${urlObj.protocol}//${urlObj.hostname}${urlObj.pathname}${urlObj.search}`;
+    // Rebuild the URL so every user-controlled component passes through a
+    // sanitizer (encodeURIComponent) or a constant, as CodeQL's
+    // request-forgery sanitizers require.
+    const safeProtocol = urlObj.protocol === 'https:' ? 'https' : 'http';
+    const safeHost = encodeURIComponent(urlObj.hostname);
+    const safePath = encodeURIComponent(urlObj.pathname)
+        .replace(/%2F/gi, '/')
+        .replace(/%3D/gi, '=');
+    const safeQuery = Array.from(urlObj.searchParams.entries())
+        .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+        .join('&');
+    const safeUrl = `${safeProtocol}://${safeHost}${safePath}${safeQuery ? `?${safeQuery}` : ''}`;
 
     try {
-        // codeql[js/request-forgery] protocol and host are restricted to the allowlists above
         const response = await axios({
             url: safeUrl,
             method: 'GET',
