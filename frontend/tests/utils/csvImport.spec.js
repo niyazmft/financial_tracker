@@ -5,7 +5,7 @@ import {
     parseAmount,
     parseDate,
     mapRows,
-} from '@/services/csvImport';
+} from '@/utils/csvImport';
 
 describe('csvImport helpers', () => {
     describe('detectDelimiter', () => {

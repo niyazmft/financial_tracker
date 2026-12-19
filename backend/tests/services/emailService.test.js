@@ -1,8 +1,8 @@
 const assert = require('assert');
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
-const env = require('../config/env');
-const logger = require('../config/logger');
+const env = require('../../config/env');
+const logger = require('../../config/logger');
 
 describe('Email Service', () => {
     let emailService;
@@ -38,7 +38,7 @@ describe('Email Service', () => {
         sinon.stub(logger, 'error');
 
         // Reset transporter cached in module scope by requiring freshly
-        emailService = proxyquire('../services/emailService', {
+        emailService = proxyquire('../../services/emailService', {
             'nodemailer': nodemailerMock,
             '../services/emailTemplateService': templateServiceMock,
             '../config/logger': logger
@@ -82,7 +82,7 @@ describe('Email Service', () => {
             env.SMTP.USER = 'user@example.com';
 
             // Need to recreate service to get a fresh local transporter cache
-            emailService = proxyquire('../services/emailService', {
+            emailService = proxyquire('../../services/emailService', {
                 'nodemailer': nodemailerMock,
                 '../services/emailTemplateService': templateServiceMock,
                 '../config/logger': logger
@@ -98,7 +98,7 @@ describe('Email Service', () => {
             env.SMTP.FROM = undefined;
             env.SMTP.USER = undefined;
 
-            emailService = proxyquire('../services/emailService', {
+            emailService = proxyquire('../../services/emailService', {
                 'nodemailer': nodemailerMock,
                 '../services/emailTemplateService': templateServiceMock,
                 '../config/logger': logger
@@ -135,7 +135,7 @@ describe('Email Service', () => {
             env.SMTP.USER = undefined;
             env.SMTP.FROM = 'from@test.com'; // bypass missing from error
 
-            emailService = proxyquire('../services/emailService', {
+            emailService = proxyquire('../../services/emailService', {
                 'nodemailer': nodemailerMock,
                 '../services/emailTemplateService': templateServiceMock,
                 '../config/logger': logger

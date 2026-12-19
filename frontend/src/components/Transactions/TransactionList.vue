@@ -122,7 +122,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useFinance } from '../../composables/useFinance';
-import * as utils from '../../services/utils';
+import * as utils from '../../utils/utils';
 
 const props = defineProps({
     transactions: {

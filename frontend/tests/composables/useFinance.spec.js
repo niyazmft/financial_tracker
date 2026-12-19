@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useFinance } from '../../src/composables/useFinance';
 import { useSettingsStore } from '../../src/stores/settings';
 import { createPinia, setActivePinia } from 'pinia';
-import * as utils from '../../src/services/utils';
+import * as utils from '../../src/utils/utils';
 
 // Mock utils formatting
-vi.mock('../../src/services/utils', async () => {
-    const actual = await vi.importActual('../../src/services/utils');
+vi.mock('../../src/utils/utils', async () => {
+    const actual = await vi.importActual('../../src/utils/utils');
     return {
         ...actual,
         formatCurrency: vi.fn((amount, currency, useKFormat) => {

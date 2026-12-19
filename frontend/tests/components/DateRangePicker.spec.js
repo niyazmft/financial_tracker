@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils';
 import { describe, it, expect } from 'vitest';
 import DateRangePicker from '@/components/Shared/DateRangePicker.vue';
 import PrimeVue from 'primevue/config';
-import * as utils from '@/services/utils';
+import * as utils from '@/utils/utils';
 
 describe('DateRangePicker.vue', () => {
     const mountComponent = (props = {}) => {

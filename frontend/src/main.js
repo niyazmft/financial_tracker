@@ -9,7 +9,7 @@ import ConfirmationService from 'primevue/confirmationservice';
 import DialogService from 'primevue/dialogservice';
 import App from './App.vue';
 import router from './router';
-import { logger } from './services/logger';
+import { logger } from './utils/logger';
 
 // Mount the Vue App
 const appContainer = document.querySelector('#app');

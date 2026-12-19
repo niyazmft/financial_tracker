@@ -100,7 +100,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { useFinance } from '../../composables/useFinance';
 import { useApi } from '../../services/apiInstance';
 import AppChart from '../Shared/AppChart.vue';
-import * as utils from '../../services/utils';
+import * as utils from '../../utils/utils';
 import DateRangePicker from '../Shared/DateRangePicker.vue';
 
 // PrimeVue components auto-imported

@@ -16,6 +16,7 @@ Single-package monorepo layout:
 backend/          # Express API
   server.js     # Entry point
   app.js        # Express middleware/routes setup
+  config/       # env, logger, firebase, defaultCategories
   routes/       # API route definitions
   controllers/  # camelCase.js (request handlers)
   services/     # Business logic layer (REQUIRED for complex ops)
@@ -27,9 +28,11 @@ frontend/       # Vue 3 SPA
     services/   # API abstractions ONLY
       api.js         # Low-level API defs
       apiInstance.js # State-aware instance (useApi)
+    utils/      # Shared helpers (formatting, CSV import, charts, logging)
     stores/     # Pinia stores (camelCase.js)
     composables/# Vue logic (camelCase.js, useXxx)
     router/     # Vue Router config
+docs/           # Configuration, database, API and integration guides
 infrastructure/
   docker/       # Postgres + NocoDB containers
   ecosystem.config.js  # PM2 production config
@@ -39,7 +42,7 @@ dist/           # Vite build output (gitignored)
 ## Stack & Toolchain
 
 - **Frontend**: Vue 3 (Composition API, `<script setup>`), Vite, PrimeVue 4, Pinia, Tailwind CSS 4, Chart.js
-- **Backend**: Node.js, Express, Winston logging
+- **Backend**: Node.js, Express, Winston logging, express-rate-limit
 - **Database**: NocoDB (REST API over Postgres) - NOT a traditional ORM
 - **Auth**: Firebase Admin SDK (backend), Firebase Client SDK (frontend)
 - **Test**: Mocha + Sinon (backend), Vitest + Vue Test Utils (frontend)
@@ -103,9 +106,11 @@ pnpm run pm2:logs               # View logs
 ## Environment & Secrets
 
 - Copy `.env.example` → `.env` and fill values
-- **Required**: Firebase service account JSON at root (e.g., `service-account.json`)
-- **Required**: NocoDB token + table IDs after `db:setup`
-- **NEVER commit**: `.env`, service account JSON, API keys
+- **Required**: `FIREBASE_SERVICE_ACCOUNT_KEY_JSON` (service account JSON contents or base64 encoding; the file is gitignored)
+- **Required**: NocoDB base URL (`NOCODB_API_URL`, no `/api/v1` suffix), token, `NOCODB_PROJECT_ID`, and table IDs after `db:setup`
+- **Optional**: cloud AI (`AI_*`), Telegram (`TELEGRAM_*`), SMTP (`SMTP_*`); all are documented in `.env.example` and the app degrades gracefully when unset
+- **Reverse proxy**: set `TRUST_PROXY` only when deployed behind a trusted proxy so rate limiting sees real client IPs
+- **NEVER commit**: `.env`, service account JSON, API keys, Telegram bot token/webhook secret, SMTP password
 - Firebase project association: `firebase use --add`
 
 ## Testing & Verification Protocol
@@ -151,9 +156,12 @@ New backend features in `controllers/` or `services/` MUST have corresponding te
 ## Key File Locations
 
 - API base: `frontend/src/services/api.js`
+- CSV import parser: `frontend/src/utils/csvImport.js`
 - NocoDB adapter: `backend/services/nocodbService.js`
+- AI layer: `backend/services/aiService.js` (optional cloud AI, graceful fallback)
+- Telegram bot: `backend/services/telegramService.js`
 - Auth middleware: `backend/middleware/authMiddleware.js`
-- Error classes: `backend/utils/error.js`
+- Error classes: `backend/utils/AppError.js`, `catchAsync` in `backend/utils/catchAsync.js`
 - Logger config: `backend/config/logger.js`
 - Env config: `backend/config/env.js`
 - Frontend entry: `frontend/src/main.js`
@@ -182,6 +190,14 @@ The following are deliberate architectural decisions. If a future audit flags th
 
 Knip (`pnpm run lint:unused`) flags some exports that are **internally-used utilities**, not dead code. For example, `getFirebaseApp` in `firebase.js` is consumed by `getFirebaseAuth` and `getFirebaseAnalytics` (both exported). Before deleting any Knip-reported unused export, verify internal references within the same module. Do not blindly delete exports flagged by automated tools.
 
+### Rate Limiting (express-rate-limit)
+
+Every router uses `express-rate-limit` rather than custom middleware because GitHub CodeQL's `js/missing-rate-limiting` query only recognizes supported libraries. Keep the library and per-route-group limits when adding routes. Trust proxy is opt-in via `TRUST_PROXY` (`backend/app.js`); leave it empty when exposed directly. Limiter stores are in-memory per process.
+
+### Cloud AI Only (Optional)
+
+AI features are cloud-only (OpenAI-compatible `/chat/completions` via built-in `fetch`; no local model tier) and gated by `AI_API_KEY`. When AI is disabled or a call fails, features fall back to deterministic rules or return `503`. Keep the key server-side, keep PII redaction (`aiService.redactSensitive`), the per-user monthly cap (`AI_MONTHLY_CALL_LIMIT`), and the frontend consent gate in `AskFinTrack.vue`. Do not add AI SDK dependencies unless needed.
+
 ## Common Gotchas
 
 1. **Vite root is `frontend/`** - paths in vite.config.mjs are relative to this
@@ -190,3 +206,5 @@ Knip (`pnpm run lint:unused`) flags some exports that are **internally-used util
 4. **Lint-staged runs on pre-commit** - but don't rely on it; lint before committing
 5. **Financial calculations**: Use net sum (pos + neg), not absolute values. Use `installment-calculator.js` for precision.
 6. **AbortController**: Required for rapid-fire requests (filters, search) to prevent race conditions.
+7. **Rate limiting**: all routers use `express-rate-limit` (CodeQL requires a recognized library). Stores are in-memory per process; set `TRUST_PROXY` behind proxies or use a shared store for multi-instance deployments.
+8. **Uploads**: CSV uploads are limited to 10 MB in `backend/middleware/uploadMiddleware.js` (matches the import dialog UI).

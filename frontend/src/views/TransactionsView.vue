@@ -158,7 +158,7 @@ import { storeToRefs } from 'pinia';
 import { FilterMatchMode, FilterOperator } from '@primevue/core/api';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
-import * as utils from '../services/utils';
+import * as utils from '../utils/utils';
 
 // Components
 import TransactionTable from '../components/Transactions/TransactionTable.vue';

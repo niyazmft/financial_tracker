@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capitalizeWords, parseCsv } from '../../src/services/utils';
+import { capitalizeWords, parseCsv } from '../../src/utils/utils';
 
 describe('utils.js', () => {
     describe('capitalizeWords', () => {

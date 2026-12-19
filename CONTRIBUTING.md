@@ -21,7 +21,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js (v20.19+ or v22.12+) — CI runs 20.x and 22.x
 - pnpm (v10.32.1) - Required package manager
 - Docker & Docker Compose (for local database)
 - A Firebase Project (for Auth)
@@ -47,6 +47,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
    ```bash
    cp .env.example .env
    # Edit .env with your Firebase and NocoDB credentials
+   # Optional integrations (cloud AI, Telegram, SMTP, TRUST_PROXY) are documented in .env.example
    ```
 
 4. **Start Infrastructure**
@@ -56,6 +57,8 @@ This project and everyone participating in it is governed by our [Code of Conduc
    docker-compose up -d
    cd ../..
    ```
+
+   Then run `pnpm run db:setup` from the root and copy the printed table IDs into `.env`.
 
 5. **Start Development Servers**
 
@@ -153,6 +156,7 @@ We follow a **fork and pull** workflow:
 - Components: PascalCase.vue
 - Composables: camelCase with `use` prefix (e.g., `useFinance.js`)
 - Views: PascalCase with `View` suffix (e.g., `DashboardView.vue`)
+- Shared helpers/utilities: camelCase.js in `frontend/src/utils/` (API clients stay in `frontend/src/services/`)
 
 ### JavaScript (Backend)
 
@@ -205,7 +209,7 @@ pnpm run lint:all
 
 ### Backend Tests (Mocha + Sinon)
 
-Located in `backend/tests/`:
+Located in `backend/tests/` (mirrors source folders: `controllers/`, `services/`, `routes/`, `utils/`, `config/`):
 
 ```bash
 pnpm test

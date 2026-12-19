@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mapAuthError } from '@/services/authErrors';
+import { mapAuthError } from '@/utils/authErrors';
 
 describe('mapAuthError', () => {
     it('maps known Firebase error codes to plain English', () => {

@@ -2,7 +2,7 @@ const assert = require('assert');
 const {
     parseAmountFromText,
     parseExpenseFallback,
-} = require('../services/expenseInputService');
+} = require('../../services/expenseInputService');
 
 describe('Expense input parsing (deterministic fallback)', () => {
     it('parses plain and locale-formatted amounts', () => {
