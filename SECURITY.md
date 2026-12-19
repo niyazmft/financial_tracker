@@ -41,6 +41,8 @@ This security policy covers:
 - Cross-site request forgery (CSRF)
 - Insecure dependencies
 - Configuration vulnerabilities
+- Rate-limiting bypass or API abuse
+- Server-side request forgery (profile image proxy, AI/Telegram integrations)
 
 ### Out of Scope
 
@@ -58,6 +60,9 @@ The following are generally not considered security issues:
 - Enable 2FA on your GitHub and Firebase accounts
 - Keep dependencies updated (`pnpm audit`)
 - Review code changes before deploying
+- Never commit `.env`, AI API keys, SMTP passwords, or Telegram bot/webhook secrets; rotate any exposed secret immediately
+- Set `TRUST_PROXY` only when running behind a trusted reverse proxy
+- Use a strong `TELEGRAM_WEBHOOK_SECRET` when exposing the Telegram webhook publicly
 
 ## Security Measures in Place
 
@@ -68,6 +73,10 @@ The following are generally not considered security issues:
 - ✅ Automated CI/CD with security checks
 - ✅ Input validation on all API endpoints
 - ✅ Firebase Authentication for secure access
+- ✅ Per-IP rate limiting on all API route groups (`express-rate-limit`)
+- ✅ Domain-allowlisted profile-image proxy
+- ✅ Optional cloud AI with server-side keys, PII redaction, user consent, and monthly usage caps
+- ✅ Telegram webhook secret validation and expiring one-time link codes
 
 ## Acknowledgments
 

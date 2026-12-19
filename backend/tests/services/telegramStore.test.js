@@ -2,7 +2,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const telegramStore = require('../services/telegramStore');
+const telegramStore = require('../../services/telegramStore');
 
 describe('Telegram link store', () => {
     const storePath = path.join(os.tmpdir(), `fintrack-telegram-test-${process.pid}.json`);

@@ -12,7 +12,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
-import * as charts from '../../services/charts';
+import * as charts from '../../utils/charts';
 import ProgressSpinner from 'primevue/progressspinner';
 
 const props = defineProps({

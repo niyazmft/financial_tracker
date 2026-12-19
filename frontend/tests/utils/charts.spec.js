@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import * as charts from '@/services/charts.js';
+import * as charts from '@/utils/charts.js';
 import { Chart } from 'chart.js';
-import { ChartComponent } from '@/services/ChartComponent.js';
+import { ChartComponent } from '@/utils/ChartComponent.js';
 
 
 // Mock chart.js
@@ -27,7 +27,7 @@ vi.mock('chart.js', () => {
 });
 
 // Mock ChartComponent
-vi.mock('@/services/ChartComponent.js', () => {
+vi.mock('@/utils/ChartComponent.js', () => {
     return {
         ChartComponent: vi.fn().mockImplementation(function (canvas, factory) {
             this.canvas = canvas;
@@ -39,7 +39,7 @@ vi.mock('@/services/ChartComponent.js', () => {
 });
 
 // Mock utils
-vi.mock('@/services/utils.js', async (importOriginal) => {
+vi.mock('@/utils/utils.js', async (importOriginal) => {
     const actual = await importOriginal();
     return {
         ...actual,

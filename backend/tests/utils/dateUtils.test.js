@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { getLookaheadDates, formatDateForDisplay } = require('../utils/dateUtils');
+const { getLookaheadDates, formatDateForDisplay } = require('../../utils/dateUtils');
 
 describe('dateUtils', () => {
     describe('getLookaheadDates', () => {

@@ -151,7 +151,7 @@ import { ref, reactive, onMounted, computed } from 'vue';
 import { useFinance } from '../../composables/useFinance';
 import { useApi } from '../../services/apiInstance';
 import { useSettingsStore } from '../../stores/settings';
-import * as utils from '../../services/utils';
+import * as utils from '../../utils/utils';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 

@@ -1,7 +1,7 @@
 import { getFirebaseAnalytics } from '../services/firebase';
 import { logEvent } from 'firebase/analytics';
 import { useApi } from '../services/apiInstance';
-import { logger } from '../services/logger';
+import { logger } from '../utils/logger';
 
 let analyticsInstance = null;
 

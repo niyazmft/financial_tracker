@@ -16,7 +16,7 @@ import {
 } from 'firebase/auth';
 import { getFirebaseAuth } from '../services/firebase';
 import { api } from '../services/api';
-import { mapAuthError } from '../services/authErrors';
+import { mapAuthError } from '../utils/authErrors';
 
 // Module-level single-flight guard so App.vue and the router guard cannot
 // initialise Firebase/auth concurrently.

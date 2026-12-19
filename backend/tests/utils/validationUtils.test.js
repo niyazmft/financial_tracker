@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { validateCategoryById, normalizeAndValidateCategory, validateAndFormatDate, validateAndFormatAmount } = require('../utils/validationUtils');
+const { validateCategoryById, normalizeAndValidateCategory, validateAndFormatDate, validateAndFormatAmount } = require('../../utils/validationUtils');
 
 describe('Validation Utils - Dates', () => {
     describe('validateAndFormatDate', () => {

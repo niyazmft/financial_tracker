@@ -1,5 +1,5 @@
 const assert = require('assert');
-const routes = require('../routes');
+const routes = require('../../routes');
 
 describe('API Route Registration Smoke Tests', () => {
     
@@ -44,7 +44,7 @@ describe('API Route Registration Smoke Tests', () => {
     });
 
     it('should have specific transaction endpoints in transactionRoutes', () => {
-        const transactionRoutes = require('../routes/transactionRoutes');
+        const transactionRoutes = require('../../routes/transactionRoutes');
         const hasImportJson = transactionRoutes.stack.some(layer => 
             layer.route && layer.route.path === '/import-json' && layer.route.methods.post
         );

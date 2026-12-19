@@ -2,7 +2,7 @@
  * useFinance Composable
  * Encapsulates shared financial logic and formatting.
  */
-import { formatCurrency as utilsFormatCurrency } from '../services/utils';
+import { formatCurrency as utilsFormatCurrency } from '../utils/utils';
 import { useSettingsStore } from '../stores/settings';
 
 export function useFinance() {

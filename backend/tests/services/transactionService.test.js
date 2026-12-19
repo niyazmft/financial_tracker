@@ -1,10 +1,10 @@
 const assert = require('assert');
 const sinon = require('sinon');
-const transactionService = require('../services/transactionService');
-const nocodbService = require('../services/nocodbService');
-const categoryService = require('../services/categoryService');
-const env = require('../config/env');
-const AppError = require('../utils/AppError');
+const transactionService = require('../../services/transactionService');
+const nocodbService = require('../../services/nocodbService');
+const categoryService = require('../../services/categoryService');
+const env = require('../../config/env');
+const AppError = require('../../utils/AppError');
 
 describe('Transaction Service', () => {
     let getRecordsStub;

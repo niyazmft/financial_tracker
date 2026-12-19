@@ -295,14 +295,14 @@ import { ref, reactive, computed } from 'vue';
 import { useSettingsStore } from '../../stores/settings';
 import { useFinanceStore } from '../../stores/finance';
 import { useAnalytics } from '../../composables/useAnalytics';
-import * as utils from '../../services/utils';
+import * as utils from '../../utils/utils';
 import {
     CANONICAL_FIELDS,
     detectDelimiter,
     autoDetectMapping,
     decodeCsvBuffer,
     mapRows,
-} from '../../services/csvImport';
+} from '../../utils/csvImport';
 import { useApi } from '../../services/apiInstance';
 import { useToast } from 'primevue/usetoast';
 import CategoryPicker from '../Shared/CategoryPicker.vue';

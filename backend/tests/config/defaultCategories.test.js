@@ -1,8 +1,8 @@
 const assert = require('assert');
 const sinon = require('sinon');
-const categoryService = require('../services/categoryService');
-const nocodbService = require('../services/nocodbService');
-const { DEFAULT_CATEGORIES } = require('../config/defaultCategories');
+const categoryService = require('../../services/categoryService');
+const nocodbService = require('../../services/nocodbService');
+const { DEFAULT_CATEGORIES } = require('../../config/defaultCategories');
 
 describe('Starter categories for new users', () => {
     let getRecordsStub;

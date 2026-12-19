@@ -1,6 +1,6 @@
 const assert = require('assert');
-const aiService = require('../services/aiService');
-const env = require('../config/env');
+const aiService = require('../../services/aiService');
+const env = require('../../config/env');
 
 describe('AI service helpers', () => {
     it('redacts emails, long numbers and IBAN-like values', () => {

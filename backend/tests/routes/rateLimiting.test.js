@@ -1,8 +1,8 @@
 const assert = require('assert');
 const express = require('express');
-const aiRoutes = require('../routes/aiRoutes');
-const demoDataRoutes = require('../routes/demoDataRoutes');
-const telegramRoutes = require('../routes/telegramRoutes');
+const aiRoutes = require('../../routes/aiRoutes');
+const demoDataRoutes = require('../../routes/demoDataRoutes');
+const telegramRoutes = require('../../routes/telegramRoutes');
 
 // Minimal error handler so unauthenticated requests return 401 without logging.
 const handleError = (err, req, res, _next) => {

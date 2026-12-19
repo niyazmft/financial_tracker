@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { processUpcomingPayments, processAllPlans } from '../../src/services/installmentProcessor';
+import { processUpcomingPayments, processAllPlans } from '../../src/utils/installmentProcessor';
 
 describe('installmentProcessor', () => {
   const mockInstallments = [

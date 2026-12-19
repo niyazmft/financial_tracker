@@ -127,7 +127,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useApi } from '../services/apiInstance';
 import { useFinance } from '../composables/useFinance';
-import * as utils from '../services/utils';
+import * as utils from '../utils/utils';
 import AppChart from '../components/Shared/AppChart.vue';
 import DateRangePicker from '../components/Shared/DateRangePicker.vue';
 

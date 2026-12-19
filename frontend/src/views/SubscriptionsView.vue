@@ -253,7 +253,7 @@ import { useAuthStore } from '../stores/auth';
 import { useFinanceStore } from '../stores/finance';
 import { useApi } from '../services/apiInstance';
 import { useFinance } from '../composables/useFinance';
-import * as utils from '../services/utils';
+import * as utils from '../utils/utils';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 import CategoryPicker from '../components/Shared/CategoryPicker.vue';

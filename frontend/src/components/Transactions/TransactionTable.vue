@@ -179,7 +179,7 @@
 import { computed } from 'vue';
 import { useFinance } from '../../composables/useFinance';
 import { useSettingsStore } from '../../stores/settings';
-import * as utils from '../../services/utils';
+import * as utils from '../../utils/utils';
 
 // Components are auto-imported by PrimeVue resolver usually, 
 // but we assume environment is set up.

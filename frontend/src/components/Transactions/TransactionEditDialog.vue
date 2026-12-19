@@ -63,7 +63,7 @@
 import { ref, reactive, computed, watch } from 'vue';
 import { useSettingsStore } from '../../stores/settings';
 import { useFinanceStore } from '../../stores/finance';
-import * as utils from '../../services/utils';
+import * as utils from '../../utils/utils';
 import { useToast } from 'primevue/usetoast';
 import CategoryPicker from '../Shared/CategoryPicker.vue';
 

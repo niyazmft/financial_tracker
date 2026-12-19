@@ -1,7 +1,7 @@
 const assert = require('assert');
 const sinon = require('sinon');
 const axios = require('axios');
-const nocodbService = require('../services/nocodbService');
+const nocodbService = require('../../services/nocodbService');
 
 describe('nocodbService.getRecordById', () => {
     afterEach(() => {
