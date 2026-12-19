@@ -58,7 +58,7 @@ async function getSpendingByCategory(userId, months = 3) {
 
 /**
  * Build a compact, redacted snapshot of the user's finances for the
- * "Ask FinTrack" assistant. Kept small so it fits comfortably in a prompt.
+ * Finance Assistant. Kept small so it fits comfortably in a prompt.
  */
 async function buildAskContext(userId) {
     const endDate = formatDate(new Date());

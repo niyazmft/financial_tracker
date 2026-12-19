@@ -196,7 +196,7 @@ Every router uses `express-rate-limit` rather than custom middleware because Git
 
 ### Cloud AI Only (Optional)
 
-AI features are cloud-only (OpenAI-compatible `/chat/completions` via built-in `fetch`; no local model tier) and gated by `AI_API_KEY`. When AI is disabled or a call fails, features fall back to deterministic rules or return `503`. Keep the key server-side, keep PII redaction (`aiService.redactSensitive`), the per-user monthly cap (`AI_MONTHLY_CALL_LIMIT`), and the frontend consent gate in `AskFinTrack.vue`. Do not add AI SDK dependencies unless needed.
+AI features are cloud-only (OpenAI-compatible `/chat/completions` via built-in `fetch`; no local model tier) and gated by `AI_API_KEY`. When AI is disabled or a call fails, features fall back to deterministic rules or return `503`. Keep the key server-side, keep PII redaction (`aiService.redactSensitive`), the per-user monthly cap (`AI_MONTHLY_CALL_LIMIT`), and the frontend consent gate in `FinanceAssistant.vue`. Do not add AI SDK dependencies unless needed.
 
 ## Common Gotchas
 

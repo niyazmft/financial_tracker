@@ -28,7 +28,7 @@
       <!-- Global Notification Modal (Legacy) -->
       <NotificationModal />
       <OnboardingWalkthrough v-if="authStore.user" />
-      <AskFinTrack v-if="authStore.user && !route.meta.hideNavbar" />
+      <FinanceAssistant v-if="authStore.user && !route.meta.hideNavbar" />
     </template>
   </div>
 </template>
@@ -41,7 +41,7 @@ import { useSettingsStore } from './stores/settings';
 import Navigation from './components/Navigation.vue';
 import NotificationModal from './components/NotificationModal.vue';
 import OnboardingWalkthrough from './components/Onboarding/OnboardingWalkthrough.vue';
-import AskFinTrack from './components/Ai/AskFinTrack.vue';
+import FinanceAssistant from './components/Ai/FinanceAssistant.vue';
 import Toast from 'primevue/toast';
 import ConfirmDialog from 'primevue/confirmdialog';
 import DynamicDialog from 'primevue/dynamicdialog';

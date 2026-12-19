@@ -88,7 +88,7 @@ For full setup instructions, environment variables, and troubleshooting, see [do
 
 ### Optional integrations & protection
 
-- **Optional Cloud AI**: bring an OpenAI-compatible API key for Ask FinTrack Q&A, CSV mapping/category suggestions, budget drafting, expense parsing, and AI-refined advisories. Falls back to deterministic rules when AI is not configured.
+- **Optional Cloud AI**: bring an OpenAI-compatible API key for the Finance Assistant Q&A, CSV mapping/category suggestions, budget drafting, expense parsing, and AI-refined advisories. Falls back to deterministic rules when AI is not configured.
 - **Telegram Bot**: log expenses with `/add` or plain text, ask questions with `/ask`, and get a 30-day `/summary`.
 - **Smart Notifications**: transactional emails for welcome messages and password resets (Ethereal in development).
 - **Secure Auth & Analytics**: Firebase Authentication for sign-up/sessions and Firebase Analytics.
