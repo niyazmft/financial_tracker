@@ -9,6 +9,7 @@ export const useSettingsStore = defineStore('settings', {
         userSettings: null,
         dismissedWarnings: {},
         loading: false,
+        loaded: false,
         error: null
     }),
 
@@ -30,6 +31,17 @@ export const useSettingsStore = defineStore('settings', {
                 console.error('Failed to sync onboarding status:', err);
             }
         },
+        resetSettings() {
+            this.currency = 'TRY';
+            this.hasCompletedOnboarding = false;
+            this.userSettings = null;
+            this.dismissedWarnings = {};
+            this.loading = false;
+            this.error = null;
+            this.loaded = false;
+            localStorage.removeItem('hasCompletedOnboarding');
+        },
+
         async fetchSettings() {
             this.loading = true;
             try {
@@ -60,6 +72,7 @@ export const useSettingsStore = defineStore('settings', {
                 this.error = err.message;
             } finally {
                 this.loading = false;
+                this.loaded = true;
             }
         },
 

@@ -78,36 +78,51 @@ const _getOrCreateUserSettings = async (userId) => {
         throw new AppError('USER_SETTINGS_TABLE_ID is not configured.', 500);
     }
 
+    const applyDefaults = (settings) => {
+        settings.currency = settings.currency || env.DEFAULT_CURRENCY;
+        settings.anomaly_detection_enabled = settings.anomaly_detection_enabled || false;
+        settings.anomaly_detection_sensitivity = settings.anomaly_detection_sensitivity || 3;
+        return settings;
+    };
+
     const { list } = await nocodbService.getRecords(USER_SETTINGS_TABLE_ID, {
         where: `(user_id,eq,${userId})`,
         limit: 1,
     });
 
     if (list.length > 0) {
-        // Ensure currency has a default if not set in the database
-        list[0].currency = list[0].currency || env.DEFAULT_CURRENCY;
-        // Set default anomaly detection settings if they don't exist or are null
-        list[0].anomaly_detection_enabled = list[0].anomaly_detection_enabled || false;
-        list[0].anomaly_detection_sensitivity = list[0].anomaly_detection_sensitivity || 3;
-        return list[0];
+        return applyDefaults(list[0]);
     }
 
-    // If no settings exist, create a new record with default values
-    const createdSettings = await nocodbService.createRecord(USER_SETTINGS_TABLE_ID, {
+    const defaults = {
         user_id: userId,
         monthly_income_estimate: 0,
         currency: env.DEFAULT_CURRENCY,
         anomaly_detection_enabled: false,
         anomaly_detection_sensitivity: 3,
         onboarding_completed: false
-    });
+    };
+
+    // If no settings exist, create a new record with default values
+    await nocodbService.createRecord(USER_SETTINGS_TABLE_ID, defaults);
 
     // Give brand-new users a starter set of categories so they can immediately
     // add transactions, import CSVs and create budgets. Best-effort: a failure
     // here must never block account/settings creation.
     await categoryService.ensureDefaultCategories(userId);
 
-    return createdSettings;
+    // NocoDB can return only { Id } from record creation; re-read the stored
+    // settings so callers always receive the full defaults.
+    const { list: createdList } = await nocodbService.getRecords(USER_SETTINGS_TABLE_ID, {
+        where: `(user_id,eq,${userId})`,
+        limit: 1,
+    });
+
+    if (createdList.length > 0) {
+        return applyDefaults(createdList[0]);
+    }
+
+    return defaults;
 };
 
 const getFirebaseConfig = catchAsync(async (_req, res) => {

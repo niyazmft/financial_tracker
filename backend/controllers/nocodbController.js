@@ -18,7 +18,7 @@ const getCategories = catchAsync(async (req, res, _next) => {
     const filters = [`(user_id,eq,${verifiedUserId})`];
 
     if (includeGlobal) {
-        filters.push('(user_id,isnull)');
+        filters.push('(user_id,is,null)');
     }
 
     const whereClause = filters.join('~or');

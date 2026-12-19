@@ -34,7 +34,7 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from './stores/auth';
 import { useSettingsStore } from './stores/settings';
@@ -54,13 +54,24 @@ onMounted(async () => {
   settingsStore.initTheme();
   try {
     await authStore.init();
-    if (authStore.user) {
-      await settingsStore.fetchSettings();
-    }
   } catch (error) {
     console.error('Startup failed:', error);
   }
 });
+
+// Load settings for the active account and reset them on logout so a new user
+// never inherits the previous account's onboarding/settings state.
+watch(
+  () => authStore.user?.uid ?? null,
+  async (uid) => {
+    if (uid) {
+      await settingsStore.fetchSettings();
+    } else {
+      settingsStore.resetSettings();
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style>

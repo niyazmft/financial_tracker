@@ -6,6 +6,8 @@
     :style="{ width: '50rem' }"
     :breakpoints="{ '960px': '75vw', '641px': '100vw' }"
     :closable="false"
+    :close-on-escape="false"
+    :dismissable-mask="false"
     :draggable="false"
   >
     <div class="stepper">
@@ -78,6 +80,7 @@
               mode="currency"
               :currency="currency"
               locale="en-US"
+              :min="0"
               class="w-full"
             />
           </div>
@@ -182,7 +185,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Dialog from 'primevue/dialog';
 import Button from 'primevue/button';
@@ -191,18 +194,22 @@ import InputNumber from 'primevue/inputnumber';
 import Tag from 'primevue/tag';
 import { useToast } from 'primevue/usetoast';
 import { useSettingsStore } from '../../stores/settings';
+import { useAuthStore } from '../../stores/auth';
 import { useApi } from '../../services/apiInstance';
 import { DEFAULT_CATEGORY_PREVIEW } from './starterCategories';
+import { readOnboardingDraft, saveOnboardingDraft, clearOnboardingDraft } from '../../utils/onboardingDraft';
 
 const settingsStore = useSettingsStore();
+const authStore = useAuthStore();
 const router = useRouter();
 const api = useApi();
 const toast = useToast();
 
 const visible = computed({
-  get: () => !settingsStore.hasCompletedOnboarding,
+  get: () => settingsStore.loaded && !settingsStore.hasCompletedOnboarding,
   set: (value) => {
     if (!value) {
+      clearOnboardingDraft();
       settingsStore.completeOnboarding();
     }
   }
@@ -229,6 +236,41 @@ const monthlyIncome = ref(settingsStore.userSettings?.monthly_income_estimate ||
 const applying = ref(false);
 const seeding = ref(false);
 
+const persistDraft = () => {
+  if (!visible.value || !authStore.user?.uid) return;
+  saveOnboardingDraft({
+    uid: authStore.user.uid,
+    step: currentStep.value,
+    currency: currency.value,
+    monthlyIncome: Number(monthlyIncome.value) || 0,
+  });
+};
+
+// Restore a saved draft (e.g. after a page refresh) or reset and sync saved
+// preferences every time the wizard opens (first run or Run setup again).
+watch(
+  () => visible.value,
+  (isOpen) => {
+    if (!isOpen) return;
+    const draft = readOnboardingDraft(authStore.user?.uid);
+    if (draft) {
+      currentStep.value = Math.min(Math.max(Number(draft.step) || 0, 0), steps.length - 1);
+      currency.value = draft.currency || settingsStore.currency || 'TRY';
+      monthlyIncome.value = Number(draft.monthlyIncome) || 0;
+    } else {
+      currentStep.value = 0;
+      currency.value = settingsStore.currency || 'TRY';
+      monthlyIncome.value = settingsStore.userSettings?.monthly_income_estimate || 0;
+      persistDraft();
+    }
+    applying.value = false;
+    seeding.value = false;
+  },
+  { immediate: true }
+);
+
+watch([currentStep, currency, monthlyIncome], persistDraft);
+
 const nextStep = () => {
   if (currentStep.value < steps.length - 1) {
     currentStep.value += 1;
@@ -248,30 +290,33 @@ const savePreferences = async () => {
       currency: currency.value || 'TRY',
       monthly_income_estimate: Number(monthlyIncome.value) || 0,
     });
+    return true;
   } catch (error) {
     toast.add({ severity: 'warn', summary: 'Could not save preferences', detail: error.message, life: 3500 });
+    return false;
   } finally {
     applying.value = false;
   }
 };
 
 const finish = async () => {
+  clearOnboardingDraft();
   await settingsStore.completeOnboarding();
 };
 
 const skipOnboarding = async () => {
-  await savePreferences();
+  if (!(await savePreferences())) return;
   await finish();
 };
 
 const goToImport = async () => {
-  await savePreferences();
+  if (!(await savePreferences())) return;
   await finish();
   router.push({ path: '/transactions', query: { import: '1' } });
 };
 
 const trySampleData = async () => {
-  await savePreferences();
+  if (!(await savePreferences())) return;
   seeding.value = true;
   try {
     await api.seedDemoData();
@@ -288,15 +333,19 @@ const trySampleData = async () => {
 .stepper {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  padding: 0 2rem;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
   border-bottom: 1px solid var(--border-base);
   padding-bottom: 1rem;
 }
 .step {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
   color: var(--text-muted);
   transition: color 0.3s;
 }
@@ -313,7 +362,19 @@ const trySampleData = async () => {
 }
 .step-label {
   margin-top: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 641px) {
+  .stepper {
+    gap: 0;
+    padding: 0 2rem;
+    padding-bottom: 1rem;
+  }
+  .step-label {
+    font-size: 0.875rem;
+  }
 }
 .step.active .step-icon {
   border-color: var(--color-primary);

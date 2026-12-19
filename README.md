@@ -49,7 +49,7 @@ cp .env.example .env
 # Edit .env with your credentials
 
 # Start PostgreSQL + NocoDB
-cd infrastructure/docker && docker compose up -d && cd ../..
+cd infrastructure/docker && docker compose --env-file ../../.env up -d && cd ../..
 
 # Create NocoDB tables, then copy the printed table IDs into .env
 pnpm run db:setup

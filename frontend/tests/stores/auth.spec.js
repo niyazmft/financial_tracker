@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { setActivePinia, createPinia } from 'pinia';
 import { useAuthStore } from '@/stores/auth';
+import { api } from '@/services/api';
 import * as firebaseAuth from 'firebase/auth';
 
 // Mock dependencies
@@ -72,6 +73,17 @@ describe('Auth Store', () => {
     });
 
     describe('register', () => {
+        it('resolves before the welcome email completes', async () => {
+            firebaseAuth.createUserWithEmailAndPassword.mockResolvedValueOnce({ user: { uid: 'u1', email: 'new@test.com' } });
+            api.mockReturnValue({ sendWelcomeEmail: vi.fn().mockReturnValue(new Promise(() => {})) });
+
+            await store.register('new@test.com', 'password');
+
+            expect(store.user).toEqual({ uid: 'u1', email: 'new@test.com' });
+            expect(store.loading).toBe(false);
+            expect(api).toHaveBeenCalled();
+        });
+
         it('should handle registration error', async () => {
             const errorMessage = 'Email already in use';
             firebaseAuth.createUserWithEmailAndPassword.mockRejectedValueOnce(new Error(errorMessage));

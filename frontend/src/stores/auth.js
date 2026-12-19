@@ -108,14 +108,17 @@ export const useAuthStore = defineStore('auth', {
                 const userCredential = await createUserWithEmailAndPassword(this._auth, email, password);
                 this.user = userCredential.user; // Update state immediately
 
-                // Send welcome email
-                try {
-                    const authenticatedApi = api(() => this.getToken());
-                    await authenticatedApi.sendWelcomeEmail();
-                } catch (emailError) {
-                    console.error('Failed to send welcome email:', emailError);
-                    // We don't throw here to avoid blocking the registration flow
-                }
+                // Send the welcome email in the background so SMTP latency never
+                // delays navigation into the app/onboarding flow.
+                const sendWelcome = async () => {
+                    try {
+                        const authenticatedApi = api(() => this.getToken());
+                        await authenticatedApi.sendWelcomeEmail();
+                    } catch (emailError) {
+                        console.error('Failed to send welcome email:', emailError);
+                    }
+                };
+                void sendWelcome();
             } catch (err) {
                 failWith(this, err);
             } finally {

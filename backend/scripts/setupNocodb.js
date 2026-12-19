@@ -31,8 +31,8 @@ const SCHEMA = {
     },
     user_settings: {
         user_id: { uidt: 'SingleLineText', rqd: true },
-        monthly_income_estimate: { uidt: 'Number', cdf: '0' },
-        warning_threshold: { uidt: 'Number' },
+        monthly_income_estimate: { uidt: 'Decimal', cdf: '0' },
+        warning_threshold: { uidt: 'Decimal' },
         currency: { uidt: 'SingleLineText', cdf: 'TRY' },
         name: { uidt: 'SingleLineText' },
         email: { uidt: 'Email' },
@@ -50,7 +50,7 @@ const SCHEMA = {
     },
     bank_statments: {
         date: { uidt: 'Date', rqd: true },
-        amount: { uidt: 'Number', rqd: true },
+        amount: { uidt: 'Decimal', rqd: true },
         description: { uidt: 'SingleLineText' },
         bank: { uidt: 'SingleLineText' },
         ref_no: { uidt: 'SingleLineText' },
@@ -60,7 +60,7 @@ const SCHEMA = {
     },
     budget_manager: {
         user_id: { uidt: 'SingleLineText', rqd: true },
-        target_amount: { uidt: 'Number', rqd: true },
+        target_amount: { uidt: 'Decimal', rqd: true },
         start_date: { uidt: 'Date', rqd: true },
         end_date: { uidt: 'Date', rqd: true },
         is_active: { uidt: 'Checkbox', cdf: 'true' },
@@ -75,7 +75,7 @@ const SCHEMA = {
     subscriptions: {
         user_id: { uidt: 'SingleLineText', rqd: true },
         name: { uidt: 'SingleLineText', rqd: true },
-        amount: { uidt: 'Number', rqd: true },
+        amount: { uidt: 'Decimal', rqd: true },
         currency: { uidt: 'SingleLineText', cdf: 'TRY' },
         billing_cycle: { uidt: 'SingleLineText', rqd: true },
         status: { uidt: 'SingleLineText', cdf: 'Active' },
@@ -88,13 +88,13 @@ const SCHEMA = {
     saving_goals: {
         user_id: { uidt: 'SingleLineText', rqd: true },
         goal_name: { uidt: 'SingleLineText', rqd: true },
-        target_amount: { uidt: 'Number', rqd: true },
+        target_amount: { uidt: 'Decimal', rqd: true },
         priority: { uidt: 'Number', cdf: '1' },
         target_date: { uidt: 'Date' }
     },
     installments_per_record: {
         user_id: { uidt: 'SingleLineText', rqd: true },
-        installment_payment: { uidt: 'Number', rqd: true },
+        installment_payment: { uidt: 'Decimal', rqd: true },
         start_date: { uidt: 'Date', rqd: true },
         paid: { uidt: 'Checkbox', cdf: 'false' },
         items_id: { uidt: 'LinkToAnotherRecord', relatedTable: 'items' },
@@ -153,8 +153,8 @@ async function setup() {
         // 3. Create columns
         for (const [tableName, columns] of Object.entries(SCHEMA)) {
             const tableId = tableMap[tableName];
-            const colsResponse = await client.get(`/api/v2/meta/tables/${tableId}/columns`);
-            const existingCols = new Set(colsResponse.data.map(c => c.column_name));
+            const tableMeta = await client.get(`/api/v2/meta/tables/${tableId}`);
+            const existingCols = new Set((tableMeta.data.columns || []).map(c => c.column_name));
 
             for (const [colName, config] of Object.entries(columns)) {
                 if (existingCols.has(colName)) {
@@ -178,8 +178,8 @@ async function setup() {
         // 4. Create Relationships (Links)
         for (const [tableName, columns] of Object.entries(SCHEMA)) {
             const tableId = tableMap[tableName];
-            const colsResponse = await client.get(`/api/v2/meta/tables/${tableId}/columns`);
-            const existingCols = new Set(colsResponse.data.map(c => c.column_name));
+            const tableMeta = await client.get(`/api/v2/meta/tables/${tableId}`);
+            const existingCols = new Set((tableMeta.data.columns || []).map(c => c.column_name));
 
             for (const [colName, config] of Object.entries(columns)) {
                 if (config.uidt !== 'LinkToAnotherRecord' || existingCols.has(colName)) continue;
@@ -192,18 +192,22 @@ async function setup() {
 
                 console.log(`  🔗 Creating relationship: ${tableName}.${colName} -> ${config.relatedTable}`);
                 try {
-                    await client.post(`/api/v2/meta/bases/${BASE_ID}/links`, {
-                        type: 'hm', 
-                        childId: tableId,
+                    await client.post(`/api/v2/meta/tables/${tableId}/columns`, {
+                        column_name: colName,
+                        title: colName,
+                        uidt: 'LinkToAnotherRecord',
+                        type: 'hm',
                         parentId: relatedTableId,
+                        childId: tableId,
                         childColumnName: colName,
-                        parentColumnName: tableName, 
+                        parentColumnName: tableName,
                     });
                 } catch (linkError) {
-                    if (linkError.response && linkError.response.data && linkError.response.data.msg?.includes('already exists')) {
+                    const linkMessage = linkError.response?.data?.msg || linkError.message || '';
+                    if (linkMessage.includes('already exists')) {
                         console.log(`  ✅ Relationship already exists for ${tableName}.${colName}`);
                     } else {
-                        console.error(`  ❌ Error creating relationship ${tableName}.${colName}:`, linkError.message);
+                        console.error(`  ❌ Error creating relationship ${tableName}.${colName}:`, linkMessage);
                     }
                 }
             }
@@ -211,8 +215,21 @@ async function setup() {
 
         console.log('\n✨ NocoDB Setup Completed Successfully!');
         console.log('📌 Please ensure your .env file has the correct Table IDs as shown below:');
-        Object.entries(tableMap).forEach(([name, id]) => {
-            console.log(`${name.toUpperCase()}_TABLE_ID=${id}`);
+        const envTableKeys = {
+            bank_statments: 'BANK_STATEMENTS_TABLE_ID',
+            categories: 'CATEGORIES_TABLE_ID',
+            items: 'ITEMS_TABLE_ID',
+            tagging_rules: 'TAGGING_RULES_TABLE_ID',
+            subscriptions: 'SUBSCRIPTIONS_TABLE_ID',
+            installments_per_record: 'INSTALLMENTS_PER_RECORD_TABLE_ID',
+            budget_manager: 'BUDGET_MANAGER_TABLE_ID',
+            user_settings: 'USER_SETTINGS_TABLE_ID',
+            saving_goals: 'SAVINGS_GOALS_TABLE_ID',
+        };
+        Object.keys(SCHEMA).forEach((name) => {
+            if (tableMap[name]) {
+                console.log(`${envTableKeys[name]}=${tableMap[name]}`);
+            }
         });
 
     } catch (error) {

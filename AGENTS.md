@@ -71,7 +71,7 @@ pnpm run lint:deps              # Find unused dependencies (depcheck)
 pnpm run analyze                # Run both Knip + depcheck
 
 # Database (requires Docker running)
-cd infrastructure/docker && docker-compose up -d  # Start Postgres+NocoDB
+cd infrastructure/docker && docker compose --env-file ../../.env up -d  # Start Postgres+NocoDB
 pnpm run db:setup               # Create tables in NocoDB
 pnpm run db:seed -- <USER_ID>   # Seed dummy data
 pnpm run db:check -- <USER_ID>  # Diagnostic check
