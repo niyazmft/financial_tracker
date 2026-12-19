@@ -1,7 +1,16 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 const nocodbController = require('../controllers/nocodbController');
 const { authenticateToken } = require('../middleware/authMiddleware');
+
+const apiRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    message: { status: 'error', message: 'Too many requests, please try again later.' },
+});
+
+router.use(apiRateLimiter);
 
 router.get('/categories', authenticateToken, nocodbController.getCategories);
 router.get('/categories/types', authenticateToken, nocodbController.getCategoryTypes);

@@ -7,6 +7,9 @@ module.exports = {
     NODE_ENV: process.env.NODE_ENV || 'development',
     LOG_LEVEL: process.env.LOG_LEVEL || 'info',
     DEFAULT_CURRENCY: process.env.DEFAULT_CURRENCY || 'TRY',
+    // When set (e.g. "1" for one proxy hop), enables Express trust proxy so
+    // rate limiting keys on the real client IP.
+    TRUST_PROXY: process.env.TRUST_PROXY || '',
 
     // NocoDB Configuration
     NOCODB: {

@@ -7,9 +7,9 @@ describe('API Route Registration Smoke Tests', () => {
     function findMountPath(router, path) {
         return router.stack.some(layer => {
             if (layer.name === 'router' || layer.name === 'bound dispatch') {
-                // Express uses regex for paths
-                // For router.use('/api/transactions', ...) it looks like /^\/api\/transactions\/?(?=\/|$)/
-                return layer.regexp.toString().includes(path.replace(/\//g, '\\/'));
+                // Match the mount path against the layer's compiled route regex
+                // instead of string-building an escaped pattern.
+                return layer.regexp.test(path);
             }
             if (layer.route && layer.route.path === path) {
                 return true;
