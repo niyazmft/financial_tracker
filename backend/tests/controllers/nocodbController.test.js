@@ -14,7 +14,8 @@ describe('nocodbController', () => {
 
     beforeEach(() => {
         mockNocodbService = {
-            createRecord: sinon.stub()
+            createRecord: sinon.stub(),
+            getRecords: sinon.stub().resolves({ list: [] })
         };
         mockCategoryService = {
             getCategoryMapping: sinon.stub()
@@ -27,7 +28,8 @@ describe('nocodbController', () => {
 
         req = {
             user: { uid: 'test-user-id' },
-            body: {}
+            body: {},
+            query: {}
         };
         res = {
             status: sinon.stub().returnsThis(),
@@ -38,6 +40,23 @@ describe('nocodbController', () => {
 
     afterEach(() => {
         sinon.restore();
+    });
+
+    describe('getCategories', () => {
+        it('uses the NocoDB-compatible null filter when includeGlobal=true', async () => {
+            req.query = { includeGlobal: 'true' };
+            const category = { Id: 1, category_name: 'Groceries & Food' };
+            mockNocodbService.getRecords.resolves({ list: [category] });
+
+            await nocodbController.getCategories(req, res, next);
+
+            assert.strictEqual(mockNocodbService.getRecords.calledOnce, true);
+            const params = mockNocodbService.getRecords.firstCall.args[1];
+            assert.strictEqual(params.where, '(user_id,eq,test-user-id)~or(user_id,is,null)');
+            assert.strictEqual(res.status.calledOnceWith(200), true);
+            assert.deepStrictEqual(res.json.firstCall.args[0], { success: true, categories: [category] });
+            assert.strictEqual(next.called, false);
+        });
     });
 
     describe('createItem', () => {

@@ -55,9 +55,11 @@ Postgres and NocoDB run in Docker; the FinTrack app runs locally for rapid devel
 
 ```bash
 cd infrastructure/docker
-docker compose up -d
+docker compose --env-file ../../.env up -d
 cd ../..
 ```
+
+`--env-file ../../.env` makes Compose read the Postgres credentials from the repository-root `.env`.
 
 - **NocoDB Dashboard:** [http://localhost:8080](http://localhost:8080)
 

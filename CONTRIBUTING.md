@@ -54,7 +54,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
 
    ```bash
    cd infrastructure/docker
-   docker-compose up -d
+   docker compose --env-file ../../.env up -d
    cd ../..
    ```
 
