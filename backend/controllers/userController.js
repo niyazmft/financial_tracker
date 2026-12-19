@@ -34,9 +34,14 @@ const proxyProfileImage = catchAsync(async (req, res, next) => {
         return next(new AppError('Unauthorized image domain', 403));
     }
 
+    // Both the protocol and hostname have been validated against the allowlists
+    // above, so rebuild the request URL from the checked parts only.
+    const safeUrl = `${urlObj.protocol}//${urlObj.hostname}${urlObj.pathname}${urlObj.search}`;
+
     try {
+        // codeql[js/request-forgery] protocol and host are restricted to the allowlists above
         const response = await axios({
-            url,
+            url: safeUrl,
             method: 'GET',
             responseType: 'stream',
             timeout: 5000,

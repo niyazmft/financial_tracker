@@ -1,13 +1,22 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 const userController = require('../controllers/userController');
 const { authenticateToken } = require('../middleware/authMiddleware');
-const createRateLimiter = require('../middleware/rateLimiter');
 
-const passwordResetRateLimiter = createRateLimiter({
+const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5 // limit each IP to 5 requests per windowMs
+  limit: 300,
+  message: { status: 'error', message: 'Too many requests, please try again later.' },
 });
+
+const passwordResetRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 5,
+  message: { status: 'error', message: 'Too many requests, please try again later.' },
+});
+
+router.use(apiRateLimiter);
 
 router.get('/firebase-config', userController.getFirebaseConfig);
 router.get('/proxy/image', userController.proxyProfileImage); // Publicly accessible but domain-restricted
