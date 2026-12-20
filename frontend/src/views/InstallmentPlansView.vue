@@ -1,15 +1,18 @@
 <template>
-  <div class="p-4 md:p-8 max-w-7xl mx-auto">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-3xl font-bold text-text-main">
-        Installment Plans
-      </h1>
-      <Button
-        label="Add New Plan"
-        icon="pi pi-plus"
-        @click="openAddModal"
-      />
-    </div>
+  <div class="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Planning"
+      title="Installment Plans"
+      subtitle="Track installment schedules and upcoming payments."
+    >
+      <template #actions>
+        <Button
+          label="Add New Plan"
+          icon="pi pi-plus"
+          @click="openAddModal"
+        />
+      </template>
+    </PageHeader>
 
     <Tabs v-model:value="activeTab">
       <TabList>
@@ -20,7 +23,7 @@
           All Plans
         </Tab>
       </TabList>
-      <TabPanels class="bg-transparent px-0 py-6">
+      <TabPanels class="bg-transparent px-0 py-5">
         <!-- Upcoming Payments -->
         <TabPanel value="upcoming">
           <div
@@ -256,7 +259,7 @@
       v-model:visible="showAddModal"
       header="Add New Installment Plan"
       modal
-      :style="{ width: '50rem' }"
+      :style="{ width: 'min(50rem, calc(100vw - 2rem))' }"
     >
       <div class="flex flex-col gap-6 py-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -391,7 +394,7 @@
       v-model:visible="showEditModal"
       header="Edit Installment Plan"
       modal
-      :style="{ width: '50rem' }"
+      :style="{ width: 'min(50rem, calc(100vw - 2rem))' }"
     >
       <div class="flex flex-col gap-4 py-4">
         <div class="grid grid-cols-2 gap-4">
@@ -491,6 +494,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import PageHeader from '../components/Shared/PageHeader.vue';
 import { useAuthStore } from '../stores/auth';
 import { useFinanceStore } from '../stores/finance';
 import { useSettingsStore } from '../stores/settings';

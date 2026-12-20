@@ -1,5 +1,9 @@
 <template>
-  <div>
+  <div class="min-h-screen">
+    <a
+      href="#main-content"
+      class="skip-link"
+    >Skip to content</a>
     <!-- Startup: auth (Firebase config + session) must resolve before the app renders -->
     <div
       v-if="!authStore.authReady"
@@ -15,7 +19,10 @@
       <!-- The new Vue Navigation Component -->
       <Navigation v-if="!route.meta.hideNavbar" />
 
-      <main class="main-content pt-16">
+      <main
+        id="main-content"
+        class="min-h-[calc(100vh-4rem)]"
+      >
         <!-- Router View for page components like Dashboard, Transactions, etc. -->
         <router-view />
       </main>

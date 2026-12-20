@@ -6,116 +6,227 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* --- Primitive Colors (Reference) --- */
-  --color-white: #fff;
-  --color-slate-50: #f8fafc;
-  --color-slate-100: #f1f5f9;
-  --color-slate-200: #e2e8f0;
-  --color-slate-300: #cbd5e1;
-  --color-slate-400: #94a3b8;
-  --color-slate-500: #64748b;
-  --color-slate-600: #475569;
-  --color-slate-700: #334155;
-  --color-slate-800: #1e293b;
-  --color-slate-900: #0f172a;
-  --color-slate-950: #020617;
+  color-scheme: light;
 
-  /* --- Semantic Variables (Light Mode Default) --- */
-  
-  /* Backgrounds */
-  --bg-app: var(--color-slate-50);
-  --bg-card: var(--color-white);
-  --bg-input: var(--color-white);
-  --bg-hover: var(--color-slate-100);
-  
-  /* Text */
-  --text-main: var(--color-slate-900);
-  --text-sub: var(--color-slate-500);
-  --text-muted: var(--color-slate-400);
-  
-  /* Borders */
-  --border-base: var(--color-slate-200);
-  --border-input: var(--color-slate-300);
+  /* --- Warm stone/sand primitives --- */
+  --color-white: #fffdf9;
 
-  /* Charts (Light Mode) */
-  --chart-grid: var(--color-slate-200);
-  --chart-border: var(--color-slate-300);
-  --chart-text: var(--color-slate-500);
-  --chart-tooltip-bg: var(--color-white);
-  --chart-tooltip-text: var(--color-slate-700);
+  /* --- Semantic surfaces (light) --- */
+  --bg-app: #f4efe6;
+  --bg-card: #fffdf9;
+  --bg-elevated: #fff;
+  --bg-input: #fffdf9;
+  --bg-hover: #efe7da;
+  --bg-selected: #f6e5d8;
 
-  /* Chart Sequential Colors */
-  --chart-color-1: #3B82F6;
-  --chart-color-2: #10B981;
-  --chart-color-3: #F59E0B;
-  --chart-color-4: #EF4444;
-  --chart-color-5: #8B5CF6;
-  --chart-color-6: #EC4899;
-  --chart-color-7: #6366F1;
-  --chart-color-8: #14B8A6;
-  --chart-color-9: #F97316;
-  --chart-color-10: #06B6D4;
+  /* --- Text --- */
+  --text-main: #2a231c;
+  --text-sub: #665a4b;
+  --text-muted: #786b5a;
 
-  /* Bank Brand Colors */
-  --bank-akbank: #e11d48;
-  --bank-garanti: #fbbf24;
-  --bank-isbank: #059669;
-  --bank-denizbank: #2563eb;
-  --bank-vakifbank: #7c3aed;
-  --bank-ziraat: #65a30d;
+  /* --- Borders --- */
+  --border-base: #ded3c2;
+  --border-input: #9c8b74;
+  --border-strong: #c9bba7;
+
+  /* --- Accent (terracotta primary, amber decorative) --- */
+  --primary: #ad5a2d;
+  --primary-hover: #8f4621;
+  --primary-active: #75391f;
+  --primary-subtle: #f6e5d8;
+  --primary-subtle-hover: #efd8c6;
+  --on-primary: #fffaf5;
+  --accent-amber: #d08a2e;
+  --accent-amber-strong: #936011;
+
+  /* --- Status semantics --- */
+  --success: #1f6b47;
+  --success-subtle: #e3f0e8;
+  --warning: #8a5a0b;
+  --warning-subtle: #f6ecd8;
+  --danger: #b3261e;
+  --danger-subtle: #f9e5e2;
+  --info: #2f5c8a;
+  --info-subtle: #e4edf6;
+
+  /* --- Focus / overlay --- */
+  --focus-ring: #ad5a2d;
+  --scrim: rgb(43 36 28 / 55%);
+
+  /* --- Elevation / radius --- */
+  --shadow-sm: 0 1px 2px rgb(58 47 35 / 6%);
+  --shadow-card: 0 2px 8px rgb(58 47 35 / 8%), 0 1px 2px rgb(58 47 35 / 4%);
+  --shadow-overlay: 0 24px 60px rgb(43 38 32 / 22%), 0 8px 24px rgb(43 38 32 / 10%);
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --radius-overlay: 1rem;
+  --radius-pill: 9999px;
+
+  /* --- Charts (light) --- */
+  --chart-grid: #e7dfd3;
+  --chart-border: #c9bda9;
+  --chart-text: #665a4b;
+  --chart-tooltip-bg: #fffdf9;
+  --chart-tooltip-text: #2a231c;
+  --chart-tooltip-border: #ded3c2;
+  --chart-color-1: #c0562e;
+  --chart-color-2: #d99a2b;
+  --chart-color-3: #7e8b4a;
+  --chart-color-4: #3e7c6a;
+  --chart-color-5: #4a6e8a;
+  --chart-color-6: #8c5a7a;
+  --chart-color-7: #b06a4b;
+  --chart-color-8: #8b6f4e;
+  --chart-color-9: #b56576;
+  --chart-color-10: #7a7469;
+  --chart-fill-1: rgb(192 86 46 / 18%);
+  --chart-fill-2: rgb(192 86 46 / 10%);
+
+  /* --- Bank brand colors (light-safe variants) --- */
+  --bank-akbank: #be123c;
+  --bank-garanti: #8a5a0b;
+  --bank-isbank: #0f6b45;
+  --bank-denizbank: #1d4ed8;
+  --bank-vakifbank: #6d28d9;
+  --bank-ziraat: #4d7c0f;
 }
 
 .dark {
-  /* --- Semantic Variables (Dark Mode Override) --- */
-  
-  /* Backgrounds */
-  --bg-app: var(--color-slate-950); /* Deep dark background */
-  --bg-card: var(--color-slate-900); /* Slightly lighter card */
-  --bg-input: var(--color-slate-900);
-  --bg-hover: var(--color-slate-800);
-  
-  /* Text */
-  --text-main: var(--color-white);
-  --text-sub: var(--color-slate-400);
-  --text-muted: var(--color-slate-500);
-  
-  /* Borders */
-  --border-base: var(--color-slate-800);
-  --border-input: var(--color-slate-700);
+  color-scheme: dark;
 
-  /* Charts (Dark Mode) */
-  --chart-grid: var(--color-slate-800);
-  --chart-border: var(--color-slate-700);
-  --chart-text: var(--color-slate-400);
-  --chart-tooltip-bg: var(--color-slate-800);
-  --chart-tooltip-text: var(--color-slate-200);
+  /* --- Semantic surfaces (dark warm espresso, not black) --- */
+  --bg-app: #1b1714;
+  --bg-card: #25201b;
+  --bg-elevated: #2e2823;
+  --bg-input: #211c18;
+  --bg-hover: #2f2822;
+  --bg-selected: #3b2b21;
+
+  /* --- Text --- */
+  --text-main: #f3ede3;
+  --text-sub: #c4b8a8;
+  --text-muted: #a99c8c;
+
+  /* --- Borders --- */
+  --border-base: #3b332b;
+  --border-input: #796c5d;
+  --border-strong: #554a3f;
+
+  /* --- Accent --- */
+  --primary: #dc956b;
+  --primary-hover: #e8a47e;
+  --primary-active: #f0b290;
+  --primary-subtle: #3a2b21;
+  --primary-subtle-hover: #463327;
+  --on-primary: #2a160d;
+  --accent-amber: #e8a54a;
+  --accent-amber-strong: #f0b860;
+
+  /* --- Status semantics --- */
+  --success: #6fcfa0;
+  --success-subtle: #1f3a2d;
+  --warning: #f0b860;
+  --warning-subtle: #3d2f1a;
+  --danger: #ff8a80;
+  --danger-subtle: #40201d;
+  --info: #8fb8e0;
+  --info-subtle: #1f2f3f;
+
+  /* --- Focus / overlay --- */
+  --focus-ring: #dc956b;
+  --scrim: rgb(10 8 6 / 65%);
+
+  /* --- Elevation --- */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 35%), inset 0 1px 0 rgb(255 255 255 / 4%);
+  --shadow-overlay: 0 28px 70px rgb(0 0 0 / 55%);
+
+  /* --- Charts (dark) --- */
+  --chart-grid: #3a342e;
+  --chart-border: #544b42;
+  --chart-text: #c4b8a8;
+  --chart-tooltip-bg: #2f2a26;
+  --chart-tooltip-text: #f5efe6;
+  --chart-tooltip-border: #544b42;
+  --chart-color-1: #e28c5c;
+  --chart-color-2: #e8a54a;
+  --chart-color-3: #a9b86a;
+  --chart-color-4: #6db39b;
+  --chart-color-5: #7fa6c9;
+  --chart-color-6: #c48aae;
+  --chart-color-7: #d08a6a;
+  --chart-color-8: #b89b76;
+  --chart-color-9: #d98a9c;
+  --chart-color-10: #a39c90;
+  --chart-fill-1: rgb(226 140 92 / 24%);
+  --chart-fill-2: rgb(226 140 92 / 14%);
+
+  /* --- Bank brand colors (dark-safe variants) --- */
+  --bank-akbank: #fb7185;
+  --bank-garanti: #fbbf24;
+  --bank-isbank: #34d399;
+  --bank-denizbank: #60a5fa;
+  --bank-vakifbank: #a78bfa;
+  --bank-ziraat: #a3e635;
 }
 
 @theme {
-  --color-primary: #2563eb;
-  --color-success: #10b981;
-  --color-danger: #f43f5e;
-  --color-warning: #f59e0b;
-  
-  /* Register Semantic Colors as Utilities */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-on-primary: var(--on-primary);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-amber-strong: var(--accent-amber-strong);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  /* Register semantic colors as utilities */
   --color-app-bg: var(--bg-app);
   --color-card-bg: var(--bg-card);
+  --color-elevated-bg: var(--bg-elevated);
   --color-input-bg: var(--bg-input);
   --color-hover-bg: var(--bg-hover);
+  --color-selected-bg: var(--bg-selected);
   --color-text-main: var(--text-main);
   --color-text-sub: var(--text-sub);
   --color-text-mute: var(--text-muted);
+  --color-text-muted: var(--text-muted);
   --color-border-base: var(--border-base);
   --color-border-input: var(--border-input);
-  --font-display: inter, sans-serif;
-  --shadow-soft: 0 4px 6px -1px rgb(0 0 0 / 5%), 0 2px 4px -1px rgb(0 0 0 / 3%);
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  --color-border-strong: var(--border-strong);
+  --font-display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-soft: var(--shadow-card);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-card);
 }
 
 /* Typography */
 .font-display {
   font-family: var(--font-display);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-display);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Material Symbols Icons */
@@ -127,90 +238,140 @@
   display: none;
 }
 
-/* Global Smooth Scrolling */
-html {
-  scroll-behavior: smooth;
+.tabular-nums,
+.metric-value,
+.p-datatable-tbody td {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Tabs */
-.tab-item.active {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+/* Global keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  box-shadow: var(--shadow-overlay);
+  transition: transform 0.15s ease;
 }
 
-/* Modern Components */
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Reusable form + section helpers */
+.form-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.form-hint {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* PrimeVue card alignment with warm tokens */
+.p-card {
+  border: 1px solid var(--border-base) !important;
+  border-radius: var(--radius-card) !important;
+  background: var(--bg-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.p-card .p-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.p-card .p-card-subtitle {
+  color: var(--text-sub);
+}
+
+.p-dialog {
+  border-radius: var(--radius-overlay) !important;
+  border: 1px solid var(--border-base) !important;
+  box-shadow: var(--shadow-overlay) !important;
+}
+
+.p-datatable-wrapper {
+  overflow-x: auto;
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--border-base);
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: var(--bg-hover);
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--bg-hover);
+  color: var(--text-sub);
+  border-color: var(--border-base);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.p-tabs .p-tablist {
+  border-color: var(--border-base);
+}
+
+.p-tabs .p-tab {
+  color: var(--text-sub);
+}
+
+.p-tabs .p-tab-active {
+  color: var(--primary);
+}
+
+.p-button {
+  border-radius: var(--radius-control);
+  font-weight: 500;
+}
+
+.p-menubar,
+.p-menu {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border-color: var(--border-base);
+}
+
+/* Modern component helpers */
 @layer components {
-  /* 
-     Update .card to use semantic colors.
-     This automatically switches colors based on theme.
-  */
-  .card, .p-card {
-    @apply bg-card-bg text-text-main rounded-xl shadow-soft border border-border-base dark:border-white/10;
-  }
-  
-  /* Ensure PrimeVue Card body has transparent bg to inherit from .p-card */
-  .p-card-body {
-    @apply bg-transparent;
+  .card {
+    @apply bg-card-bg text-text-main rounded-xl shadow-soft border border-border-base;
   }
 
-  .btn-primary {
-    @apply bg-primary text-white font-medium py-2 px-4 rounded-lg shadow-sm hover:opacity-90 transition-all duration-200;
-  }
 
-  .input-field {
-    @apply w-full rounded-lg border-border-input bg-input-bg text-text-main focus:ring-2 focus:ring-primary/50 transition-all duration-200;
-  }
 }
 
-/* Responsive Table Card View */
-@media (width <= 640px) {
-  table, thead, tbody, th, td, tr {
-    display: block;
-  }
-
-  thead tr {
-    position: absolute;
-    top: -9999px;
-    left: -9999px;
-  }
-
-  tr {
-    @apply border border-border-base rounded-lg mb-4 bg-card-bg shadow-sm;
-  }
-
-  td {
-    border: none;
-    position: relative;
-    padding-left: 50% !important;
-
-    @apply px-4 py-2 flex justify-between items-center text-right border-b border-slate-100 dark:border-slate-600/60; /* Keep some raw slate here for sub-borders or map to variable? keeping raw for safety */
-  }
-
-  td:last-child {
-    border-bottom: none;
-  }
-
-  td::before {
-    position: absolute;
-    left: 1rem;
-    width: 45%;
-    padding-right: 10px;
-    white-space: nowrap;
-    text-align: left;
-    font-weight: 600;
-    content: attr(data-label);
-
-    @apply text-text-sub text-sm;
-  }
-  
-  td[data-label="Actions"] {
-    @apply justify-end;
-
-    padding-left: 1rem !important;
-  }
-  
-  td[data-label="Actions"]::before {
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

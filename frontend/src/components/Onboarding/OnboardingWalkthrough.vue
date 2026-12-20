@@ -3,33 +3,47 @@
     v-model:visible="visible"
     modal
     header="Welcome to FinTrack!"
-    :style="{ width: '50rem' }"
-    :breakpoints="{ '960px': '75vw', '641px': '100vw' }"
+    :style="{ width: 'min(50rem, calc(100vw - 2rem))', maxHeight: '90dvh' }"
+    :breakpoints="{ '960px': '80vw', '641px': '94vw' }"
     :closable="false"
     :close-on-escape="false"
     :dismissable-mask="false"
     :draggable="false"
   >
-    <div class="stepper">
+    <div
+      class="stepper"
+      role="list"
+      aria-label="Onboarding progress"
+    >
       <div
         v-for="(step, index) in steps"
         :key="index"
         class="step"
+        role="listitem"
+        :aria-current="currentStep === index ? 'step' : undefined"
         :class="{ 'active': currentStep === index, 'completed': currentStep > index }"
       >
         <div class="step-icon">
-          {{ index + 1 }}
+          <i
+            v-if="currentStep > index"
+            class="pi pi-check text-xs"
+            aria-hidden="true"
+          />
+          <span v-else>{{ index + 1 }}</span>
         </div>
         <div class="step-label">
           {{ step.title }}
         </div>
       </div>
     </div>
+    <p class="sr-only">
+      Step {{ currentStep + 1 }} of {{ steps.length }}: {{ steps[currentStep].title }}
+    </p>
 
-    <div class="step-content mt-8">
+    <div class="step-content mt-6">
       <!-- Step 1: why FinTrack -->
       <div v-if="currentStep === 0">
-        <h2 class="text-xl font-bold mb-4">
+        <h2 class="mb-4 text-lg font-semibold tracking-tight">
           Understand your money, not just track it
         </h2>
         <p class="mb-3">
@@ -48,7 +62,7 @@
         v-else-if="currentStep === 1"
         class="flex flex-col gap-5"
       >
-        <h2 class="text-xl font-bold">
+        <h2 class="text-lg font-semibold tracking-tight">
           Set up your preferences
         </h2>
         <p class="text-sm text-text-sub">
@@ -58,7 +72,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="onboarding-currency"
-              class="text-sm font-medium"
+              class="form-label"
             >Currency</label>
             <Select
               id="onboarding-currency"
@@ -72,7 +86,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="onboarding-income"
-              class="text-sm font-medium"
+              class="form-label"
             >Monthly income estimate</label>
             <InputNumber
               id="onboarding-income"
@@ -95,7 +109,7 @@
         v-else-if="currentStep === 2"
         class="flex flex-col gap-4"
       >
-        <h2 class="text-xl font-bold">
+        <h2 class="text-lg font-semibold tracking-tight">
           Your starter categories
         </h2>
         <p class="text-sm text-text-sub">
@@ -119,7 +133,7 @@
         v-else
         class="flex flex-col gap-3"
       >
-        <h2 class="text-xl font-bold">
+        <h2 class="text-lg font-semibold tracking-tight">
           Ready to go
         </h2>
         <p class="text-sm text-text-sub">
@@ -366,6 +380,11 @@ const trySampleData = async () => {
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
+.step-content {
+  max-height: min(58dvh, 28rem);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
 @media (min-width: 641px) {
   .stepper {
     gap: 0;
@@ -377,19 +396,19 @@ const trySampleData = async () => {
   }
 }
 .step.active .step-icon {
-  border-color: var(--color-primary);
-  background-color: var(--color-primary);
-  color: white;
+  border-color: var(--primary);
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 .step.active .step-label {
-  color: var(--color-primary);
+  color: var(--primary);
 }
 .step.completed .step-icon {
-  border-color: var(--color-success);
-  background-color: var(--color-success);
-  color: white;
+  border-color: var(--success);
+  background-color: var(--success);
+  color: var(--bg-card);
 }
 .step.completed .step-label {
-  color: var(--color-success);
+  color: var(--success);
 }
 </style>

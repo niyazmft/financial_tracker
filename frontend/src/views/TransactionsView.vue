@@ -1,30 +1,25 @@
 <template>
-  <div class="p-4 md:p-8 max-w-7xl mx-auto">
-    <!-- Header Section -->
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-3xl font-bold text-text-main">
-          Transactions
-        </h1>
-        <p class="text-sm text-text-sub">
-          Track and analyze your financial transactions
-        </p>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="hidden lg:flex items-center gap-6 mr-4">
+  <div class="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Money"
+      title="Transactions"
+      subtitle="Track, search, and analyze your financial transactions."
+    >
+      <template #actions>
+        <div class="hidden flex-wrap items-center gap-4 lg:flex">
           <div class="text-right">
-            <p class="text-xs font-bold uppercase tracking-wider text-text-sub">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-sub">
               Total Count
             </p>
-            <p class="text-lg font-bold">
+            <p class="text-lg font-semibold tabular-nums">
               {{ totalTransactions }}
             </p>
           </div>
           <div class="text-right">
-            <p class="text-xs font-bold uppercase tracking-wider text-text-sub">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-sub">
               Total Net
             </p>
-            <p :class="['text-lg font-bold', totalAmount >= 0 ? 'text-success' : 'text-danger']">
+            <p :class="['text-lg font-semibold tabular-nums', totalAmount >= 0 ? 'text-success' : 'text-danger']">
               {{ formatCurrency(totalAmount) }}
             </p>
           </div>
@@ -39,8 +34,8 @@
           icon="pi pi-plus"
           @click="showImportModal = true"
         />
-      </div>
-    </div>
+      </template>
+    </PageHeader>
 
     <!-- Main Table Card -->
     <Card>
@@ -166,6 +161,7 @@ import TransactionList from '../components/Transactions/TransactionList.vue';
 import TransactionImportDialog from '../components/Transactions/TransactionImportDialog.vue';
 import TransactionEditDialog from '../components/Transactions/TransactionEditDialog.vue';
 import DateRangePicker from '../components/Shared/DateRangePicker.vue';
+import PageHeader from '../components/Shared/PageHeader.vue';
 
 const settingsStore = useSettingsStore();
 const financeStore = useFinanceStore();

@@ -2,46 +2,57 @@
   <div
     v-if="isVisible"
     id="notification-modal"
-    class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-60 p-4"
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm dark:bg-black/70"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="notification-modal-title"
+    @click.self="hide"
   >
-    <div 
-      id="notification-modal-content" 
-      :class="['relative w-full m-4 md:max-w-lg transform rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl transition-all duration-150', isAnimating ? 'scale-95 opacity-0' : 'scale-100 opacity-100']"
+    <div
+      id="notification-modal-content"
+      :class="['relative m-4 w-full max-w-lg transform overflow-hidden rounded-2xl border border-border-base bg-card-bg text-text-main shadow-[var(--shadow-overlay)] transition-all duration-150', isAnimating ? 'scale-95 opacity-0' : 'scale-100 opacity-100']"
     >
       <!-- Modal Header -->
       <div
         id="notification-modal-header"
-        class="flex items-start justify-between p-4 md:p-6 border-b border-slate-200 dark:border-slate-700 rounded-t-2xl"
+        class="flex items-start justify-between gap-4 border-b border-border-base p-4 md:p-6"
       >
         <div class="flex items-center gap-3">
           <div :class="['flex h-10 w-10 items-center justify-center rounded-full', iconConfig.color]">
             <span
               v-if="type !== 'loading'"
               class="material-symbols-outlined text-2xl"
+              aria-hidden="true"
             >{{ iconConfig.icon }}</span>
             <div
               v-else
-              class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"
+              class="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"
             />
           </div>
           <div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+            <h3
+              id="notification-modal-title"
+              class="text-lg font-semibold text-text-main"
+            >
               {{ title }}
             </h3>
           </div>
         </div>
         <button
           type="button"
-          class="absolute top-3 right-3 text-slate-400 bg-transparent hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center"
+          class="inline-flex items-center rounded-lg p-1.5 text-text-sub hover:bg-hover-bg hover:text-text-main"
+          aria-label="Close modal"
           @click="hide"
         >
-          <span class="material-symbols-outlined">close</span>
-          <span class="sr-only">Close modal</span>
+          <span
+            class="material-symbols-outlined"
+            aria-hidden="true"
+          >close</span>
         </button>
       </div>
 
       <!-- Modal Body -->
-      <div class="p-4 md:p-6">
+      <div class="max-h-[60vh] overflow-y-auto p-4 md:p-6">
         <div
           v-if="showWarningsList"
           id="notification-modal-warnings-list"
@@ -50,10 +61,10 @@
           <div
             v-for="(warning, index) in warnings"
             :key="index"
-            class="flex items-start gap-4 p-4 rounded-lg bg-slate-100 dark:bg-slate-800"
+            class="flex items-start gap-4 rounded-xl bg-hover-bg p-4"
           >
             <div>
-              <p class="font-semibold text-slate-800 dark:text-slate-200">
+              <p class="font-semibold text-text-main">
                 {{ warning.message }}
               </p>
               <a
@@ -66,39 +77,40 @@
         </div>
         <p
           v-else
-          class="text-sm font-normal text-slate-600 dark:text-slate-300"
-          v-html="message"
-        />
+          class="whitespace-pre-wrap text-sm font-normal leading-relaxed text-text-sub"
+        >
+          {{ message }}
+        </p>
       </div>
 
       <!-- Modal Footer -->
       <div
         id="notification-modal-footer"
-        class="flex items-center justify-end space-x-3 p-4 md:p-6 border-t border-slate-200 dark:border-slate-700 rounded-b-2xl"
+        class="flex flex-wrap items-center justify-end gap-2 border-t border-border-base p-4 md:p-6"
       >
         <template v-if="type === 'confirm' || type === 'loading'">
-          <button 
-            :disabled="type === 'loading'" 
-            class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-500 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50"
+          <button
+            :disabled="type === 'loading'"
+            class="rounded-lg border border-border-base bg-card-bg px-4 py-2 text-sm font-medium text-text-main transition-colors hover:bg-hover-bg disabled:opacity-50"
             @click="handleCancel"
           >
             {{ cancelText }}
           </button>
-          <button 
-            :disabled="type === 'loading'" 
-            class="px-4 py-2 text-sm font-bold rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center"
+          <button
+            :disabled="type === 'loading'"
+            class="flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50"
             @click="handleConfirm"
           >
             <div
               v-if="type === 'loading'"
-              class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"
+              class="mr-2 h-5 w-5 animate-spin rounded-full border-2 border-on-primary border-t-transparent"
             />
             {{ type === 'loading' ? 'Processing...' : confirmText }}
           </button>
         </template>
-        <button 
-          v-else 
-          class="px-6 py-2 text-sm font-bold rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors" 
+        <button
+          v-else
+          class="rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
           @click="hide"
         >
           OK
@@ -109,7 +121,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 
 const isVisible = ref(false);
 const isAnimating = ref(false);
@@ -124,11 +136,11 @@ const warnings = ref([]);
 const showWarningsList = ref(false);
 
 const iconMap = {
-  success: { icon: 'check_circle', color: 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' },
-  error: { icon: 'error', color: 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400' },
-  warning: { icon: 'warning', color: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400' },
-  info: { icon: 'info', color: 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' },
-  confirm: { icon: 'help', color: 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300' },
+  success: { icon: 'check_circle', color: 'bg-success-subtle text-success' },
+  error: { icon: 'error', color: 'bg-danger-subtle text-danger' },
+  warning: { icon: 'warning', color: 'bg-warning-subtle text-warning' },
+  info: { icon: 'info', color: 'bg-info-subtle text-info' },
+  confirm: { icon: 'help', color: 'bg-hover-bg text-text-sub' },
   loading: { icon: '', color: '' }
 };
 
@@ -144,7 +156,7 @@ const show = (options) => {
   onCancel.value = options.onCancel || null;
   warnings.value = options.warnings || [];
   showWarningsList.value = !!(options.warnings && options.warnings.length > 0);
-  
+
   isVisible.value = true;
   isAnimating.value = true;
   setTimeout(() => {
@@ -195,8 +207,15 @@ const showCashFlowWarnings = async () => {
   }
 };
 
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && isVisible.value) {
+    hide();
+  }
+};
+
 // Expose methods globally for compatibility
 onMounted(() => {
+  window.addEventListener('keydown', handleKeydown);
   window.App = window.App || {};
   window.App.notificationModal = {
     show,
@@ -210,5 +229,9 @@ onMounted(() => {
     loading: (title, message) => show({ type: 'loading', title, message }),
     showCashFlowWarnings
   };
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown);
 });
 </script>

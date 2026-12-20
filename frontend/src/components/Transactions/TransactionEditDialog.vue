@@ -3,7 +3,7 @@
     v-model:visible="visible"
     header="Edit Transaction"
     modal
-    :style="{ width: '30rem' }"
+    :style="{ width: 'min(30rem, calc(100vw - 2rem))' }"
   >
     <div class="flex flex-col gap-4 py-2">
       <div class="flex flex-col gap-2">

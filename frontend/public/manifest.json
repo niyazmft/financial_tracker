@@ -3,8 +3,8 @@
   "short_name": "FinTrack",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#1e293b",
-  "theme_color": "#2563eb",
+  "background_color": "#f4efe6",
+  "theme_color": "#ad5a2d",
   "description": "Understand your money — track spending, plan budgets, and get plain-language insights into your financial health.",
   "icons": [
     {

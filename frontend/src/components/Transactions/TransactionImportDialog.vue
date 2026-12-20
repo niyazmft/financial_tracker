@@ -3,7 +3,7 @@
     v-model:visible="visible"
     header="Add Transactions"
     modal
-    :style="{ width: '60rem' }"
+    :style="{ width: 'min(60rem, calc(100vw - 2rem))' }"
     :breakpoints="{ '960px': '85vw', '641px': '100vw' }"
   >
     <Tabs value="0">
@@ -88,7 +88,7 @@
               v-if="!importResult && rows.length === 0"
               class="flex flex-wrap justify-between items-center gap-2 mb-2"
             >
-              <span class="text-sm text-gray-500 italic">Any bank CSV works — we auto-detect columns, number formats and dates.</span>
+              <span class="text-sm text-text-sub italic">Any bank CSV works — we auto-detect columns, number formats and dates.</span>
               <Button
                 label="Download Template"
                 icon="pi pi-download"
@@ -127,20 +127,20 @@
 
             <div
               v-if="importResult"
-              class="mt-4 p-4 border rounded-lg bg-gray-50"
+              class="mt-4 rounded-xl border border-border-base bg-hover-bg/60 p-4"
             >
               <h3 class="font-bold mb-2 flex items-center gap-2">
-                <i :class="importResult.failed === 0 ? 'pi pi-check-circle text-green-500' : 'pi pi-exclamation-triangle text-orange-500'" />
+                <i :class="importResult.failed === 0 ? 'pi pi-check-circle text-success' : 'pi pi-exclamation-triangle text-warning'" />
                 Import Summary
               </h3>
               <div class="grid grid-cols-2 gap-4 mb-4">
-                <div class="p-2 bg-white rounded border flex flex-col items-center">
-                  <span class="text-2xl font-bold text-green-600">{{ importResult.successful }}</span>
-                  <span class="text-xs uppercase text-gray-500">Successful</span>
+                <div class="flex flex-col items-center rounded-lg border border-border-base bg-card-bg p-2">
+                  <span class="text-2xl font-bold text-success">{{ importResult.successful }}</span>
+                  <span class="text-xs uppercase text-text-sub">Successful</span>
                 </div>
-                <div class="p-2 bg-white rounded border flex flex-col items-center">
-                  <span class="text-2xl font-bold text-red-600">{{ importResult.failed }}</span>
-                  <span class="text-xs uppercase text-gray-500">Failed</span>
+                <div class="flex flex-col items-center rounded-lg border border-border-base bg-card-bg p-2">
+                  <span class="text-2xl font-bold text-danger">{{ importResult.failed }}</span>
+                  <span class="text-xs uppercase text-text-sub">Failed</span>
                 </div>
               </div>
 
@@ -148,14 +148,14 @@
                 v-if="importResult.errors && importResult.errors.length > 0"
                 class="mt-2"
               >
-                <p class="text-sm font-bold text-red-600 mb-1">
+                <p class="mb-1 text-sm font-semibold text-danger">
                   Rows that need attention:
                 </p>
-                <div class="max-h-40 overflow-y-auto border rounded p-2 bg-red-50 text-xs font-mono">
+                <div class="max-h-40 overflow-y-auto rounded-lg border border-border-base bg-danger-subtle p-2 font-mono text-xs">
                   <div
                     v-for="(err, idx) in importResult.errors"
                     :key="idx"
-                    class="mb-1 pb-1 border-b last:border-0 border-red-100 text-red-800"
+                    class="mb-1 border-b border-border-base pb-1 text-danger last:border-0"
                   >
                     Row {{ err.row }}: {{ formatErrorDetail(err) }}
                   </div>
@@ -257,11 +257,11 @@
                   <template #body="{ data }">
                     <span
                       v-if="data.errors.length === 0"
-                      class="text-green-600 text-xs"
+                      class="text-success text-xs"
                     >Ready</span>
                     <span
                       v-else
-                      class="text-red-600 text-xs"
+                      class="text-danger text-xs"
                     >{{ data.errors.join('; ') }}</span>
                   </template>
                 </Column>

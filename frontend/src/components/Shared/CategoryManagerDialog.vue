@@ -3,7 +3,7 @@
     v-model:visible="visible"
     header="Manage Categories"
     modal
-    :style="{ width: '35rem' }"
+    :style="{ width: 'min(35rem, calc(100vw - 2rem))' }"
     @hide="resetForm"
   >
     <div class="flex flex-col gap-6 py-2">
@@ -122,7 +122,7 @@
       v-model:visible="showDeleteConfirm"
       header="Delete & Merge"
       modal
-      :style="{ width: '25rem' }"
+      :style="{ width: 'min(25rem, calc(100vw - 2rem))' }"
     >
       <div class="py-2">
         <p class="mb-4 text-sm">
