@@ -1,8 +1,9 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const router = express.Router();
 const cashFlowController = require('../controllers/cashFlowController');
 const { authenticateToken } = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const apiRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -12,7 +13,7 @@ const apiRateLimiter = rateLimit({
 
 router.use(apiRateLimiter);
 
-router.get('/proxy/cash-flow-warnings', authenticateToken, cashFlowController.getCashFlowWarnings);
-router.get('/cash-flow-forecast', authenticateToken, cashFlowController.getCashFlowForecast);
+router.get('/proxy/cash-flow-warnings', authenticateToken, responseCache(), cashFlowController.getCashFlowWarnings);
+router.get('/cash-flow-forecast', authenticateToken, responseCache(), cashFlowController.getCashFlowForecast);
 
 module.exports = router;

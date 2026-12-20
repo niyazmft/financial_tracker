@@ -1,7 +1,10 @@
 const assert = require('assert');
 const proxyquire = require('proxyquire');
 
-describe('App trust proxy configuration', () => {
+describe('App trust proxy configuration', function () {
+    // Loading the full app graph via proxyquire can be slow on CI/local disks.
+    this.timeout(10000);
+
     it('sets trust proxy when TRUST_PROXY is configured', () => {
         const app = proxyquire('../app', {
             './config/env': { TRUST_PROXY: '1' },

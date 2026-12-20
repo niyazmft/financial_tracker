@@ -37,7 +37,12 @@ async function getTransactions(userId, { startDate, endDate }) {
         whereClause = `${userFilter}~and${dateRangeFilter}`;
     }
 
-    const allRecords = await nocodbService.getAllRecords(bankStatementsTableId, { limit: 1000, sort: '-date', where: whereClause });
+    const allRecords = await nocodbService.getAllRecords(bankStatementsTableId, {
+        limit: 1000,
+        sort: '-date',
+        where: whereClause,
+        fields: 'Id,date,amount,bank,categories_id,description'
+    });
 
     // Process and format transactions
     const transactions = allRecords.map(record => ({
@@ -401,7 +406,8 @@ async function calculateMonthlyIncome(userId) {
     if (earningCategoryIds.length > 0) {
         const categoriesFilter = `(categories_id,in,${earningCategoryIds.join(',')})`;
         const incomeRecordsResponse = await nocodbService.getRecords(bankStatementsTableId, {
-            where: `(user_id,eq,${userId})~and(date,ge,exactDate,${startDate})~and(date,le,exactDate,${endDate})~and${categoriesFilter}`
+            where: `(user_id,eq,${userId})~and(date,ge,exactDate,${startDate})~and(date,le,exactDate,${endDate})~and${categoriesFilter}`,
+            fields: 'date,amount'
         });
         const incomeRecords = incomeRecordsResponse.list || [];
 

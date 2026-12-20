@@ -62,7 +62,7 @@ For full setup instructions, environment variables, and troubleshooting, see [do
 - **Transaction Management**: filtering, categorization, editing, and CSV/JSON import.
 - **Resilient CSV Import**: detects delimiters, Turkish/English headers, encodings (UTF-8, UTF-16, Windows-1254) and TR/EU/US number/date formats; reviewable column mapping; per-row error reporting instead of failing the whole file.
 - **Budget Manager**: monthly targets per category with real-time progress tracking and suggestions from your last 3 months of spending.
-- **Installment Plans**: long-term payment schedules with automatic generation and rebalancing.
+- **Installment Plans**: long-term payment schedules with automatic generation and rebalancing; Upcoming Payments groups cards by month with per-month totals and collapsible month headers.
 - **Subscription Tracker**: recurring payments with smart suggestions from your transaction history.
 - **Guided Onboarding & Starter Categories**: 4-step walkthrough; 11 starter categories are provisioned automatically for new accounts.
 - **Demo Data**: sample transactions from onboarding (or API) that can be removed in one click from Settings.
@@ -82,7 +82,8 @@ For full setup instructions, environment variables, and troubleshooting, see [do
 - **Telegram Bot**: log expenses with `/add` or plain text, ask questions with `/ask`, and get a 30-day `/summary`.
 - **Transactional Email**: welcome messages and password resets (Ethereal is used in development when SMTP is unset).
 - **Secure Auth & Analytics**: Firebase Authentication for sign-up/sessions and Firebase Analytics.
-- **Built-in Protections**: per-IP rate limiting on every route group, input validation, domain-restricted image proxy, and explicit `TRUST_PROXY` support.
+- **Performance & Caching**: cached Firebase tokens with automatic 401 refresh retry, deduplicated GET requests, and versioned per-user API response caching with an optional Redis backend (`CACHE_BACKEND=redis`) for multi-instance deployments.
+- **Built-in Protections**: per-IP rate limiting on every route group (optional shared Redis store), input validation, domain-restricted image proxy, and explicit `TRUST_PROXY` support.
 
 ## 📖 Core Concepts
 
@@ -97,11 +98,11 @@ For full setup instructions, environment variables, and troubleshooting, see [do
 
 - **Frontend**: Vue 3 (Composition API, `<script setup>`), Vite 7, Pinia, PrimeVue 4, Tailwind CSS 4, Chart.js.
 - **Design System**: PrimeVue 4 preset (`frontend/src/theme/preset.js`) aligned with warm stone/sand + terracotta CSS tokens (`frontend/src/styles/main.css`) for light and dark themes.
-- **Backend**: Node.js, Express.js (REST API), Winston, `express-rate-limit`, Multer.
+- **Backend**: Node.js, Express.js (REST API), Winston, `express-rate-limit`, Multer, optional Redis-backed shared cache/rate limiting.
 - **Data Layer**: NocoDB (REST API over PostgreSQL); DB access goes through `backend/services/nocodbService.js`, domain logic in `backend/services/`.
 - **Authentication & Analytics**: Firebase Admin SDK (backend), Firebase Client SDK (frontend).
 - **Optional Integrations**: OpenAI-compatible cloud AI, Telegram Bot API, SMTP (Nodemailer + Handlebars).
-- **Infrastructure**: Docker Compose (PostgreSQL + NocoDB) and PM2 (`infrastructure/`).
+- **Infrastructure**: Docker Compose (PostgreSQL + NocoDB; optional `cache` profile for Redis) and PM2 (`infrastructure/`).
 
 Architectural rules, conventions, and intentional trade-offs are documented in [AGENTS.md](AGENTS.md).
 
@@ -137,10 +138,11 @@ Database utilities (`db:setup`, `db:seed -- <USER_ID>`, `db:check -- <USER_ID>`)
 | --- | --- |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Prerequisites, environment variables, NocoDB/Firebase setup, dev and production workflow, troubleshooting |
 | [docs/DATABASE.md](docs/DATABASE.md) | NocoDB table schemas, automatic setup, seed and diagnostic scripts, demo data |
-| [docs/API.md](docs/API.md) | REST API route groups, authentication, rate limits |
+| [docs/API.md](docs/API.md) | REST API route groups, authentication, response caching, rate limits |
 | [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | Optional cloud AI, Telegram bot, SMTP email |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow, coding standards, testing, pull requests |
 | [AGENTS.md](AGENTS.md) | Architecture rules, conventions, and design decisions |
+| [CHANGELOG.md](CHANGELOG.md) | Sürüm geçmişi (Türkçe) |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting and security policy |
 
 AI agents and assistants should start with [AGENTS.md](AGENTS.md), which covers repo-specific coding standards, commands, and verification protocols.
@@ -151,7 +153,8 @@ For vulnerability reporting, see [SECURITY.md](SECURITY.md). FinTrack uses:
 
 - ✅ Secret scanning and Dependabot security updates
 - ✅ CodeQL analysis and protected branches with required reviews
-- ✅ Per-IP rate limiting on all API route groups (`express-rate-limit`) with opt-in `TRUST_PROXY` support
+- ✅ Per-IP rate limiting on all API route groups (`express-rate-limit`), optionally backed by a shared Redis store, with opt-in `TRUST_PROXY` support
+- ✅ Per-user versioned response caching invalidated on mutations, plus cached Firebase tokens with 401 refresh retry
 - ✅ Input validation, IDOR ownership checks, and a domain-allowlisted profile-image proxy
 - ✅ Optional cloud AI with server-side keys, PII redaction, consent gate, and monthly usage caps
 - ✅ Telegram webhook secret validation and expiring one-time link codes

@@ -232,7 +232,9 @@ const getBankColor = (bank) => {
         'Isbank': '--bank-isbank',
         'Denizbank': '--bank-denizbank',
         'Vakifbank': '--bank-vakifbank',
-        'Ziraat': '--bank-ziraat'
+        'Ziraat': '--bank-ziraat',
+        'YapıKredi': '--bank-yapikredi',
+        'QNB': '--bank-qnb'
     };
     
     const variableName = bankMap[bank];

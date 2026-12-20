@@ -9,7 +9,11 @@ async function fetchAllTransactions(userId) {
     const tableId = env.NOCODB.TABLES.BANK_STATEMENTS;
     const whereClause = `(user_id,eq,${userId})`;
     const pageSize = 1000;
-    const allRecords = await nocodbService.getAllRecords(tableId, { limit: pageSize, where: whereClause });
+    const allRecords = await nocodbService.getAllRecords(tableId, {
+        limit: pageSize,
+        where: whereClause,
+        fields: 'Id,date,amount,description,categories_id'
+    });
     return allRecords;
 }
 
@@ -17,8 +21,10 @@ async function fetchAllTransactions(userId) {
  * Detects spending anomalies. Fixes "Temporal Leakage" by using 
  * non-overlapping windows for baseline and scoring.
  */
-const detectSpendingAnomalies = async (userId, sensitivity = 3) => {
-    const allRecords = await fetchAllTransactions(userId);
+const detectSpendingAnomalies = async (userId, sensitivity = 3, preloadedTransactions = null) => {
+    const allRecords = preloadedTransactions !== null && preloadedTransactions !== undefined
+        ? preloadedTransactions
+        : await fetchAllTransactions(userId);
     const spendingTransactions = allRecords
         .filter(t => parseFloat(t.amount) < 0)
         .map(t => ({
@@ -74,8 +80,10 @@ const detectSpendingAnomalies = async (userId, sensitivity = 3) => {
 /**
  * Detects "Negative Anomalies" (Missing expected income events).
  */
-const detectMissingEntries = async (userId) => {
-    const allRecords = await fetchAllTransactions(userId);
+const detectMissingEntries = async (userId, preloadedTransactions = null) => {
+    const allRecords = preloadedTransactions !== null && preloadedTransactions !== undefined
+        ? preloadedTransactions
+        : await fetchAllTransactions(userId);
     const incomeTx = allRecords.filter(t => parseFloat(t.amount) > 0);
     
     if (incomeTx.length < 10) return []; // Not enough history to predict missing events

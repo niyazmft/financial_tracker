@@ -6,7 +6,7 @@ let apiInstance = null;
 export const useApi = () => {
     if (!apiInstance) {
         const authStore = useAuthStore();
-        apiInstance = api(() => authStore.getToken());
+        apiInstance = api((forceRefresh) => authStore.getToken(forceRefresh));
     }
     return apiInstance;
 };

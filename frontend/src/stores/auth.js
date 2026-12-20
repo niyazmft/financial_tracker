@@ -112,7 +112,7 @@ export const useAuthStore = defineStore('auth', {
                 // delays navigation into the app/onboarding flow.
                 const sendWelcome = async () => {
                     try {
-                        const authenticatedApi = api(() => this.getToken());
+                        const authenticatedApi = api((forceRefresh) => this.getToken(forceRefresh));
                         await authenticatedApi.sendWelcomeEmail();
                     } catch (emailError) {
                         console.error('Failed to send welcome email:', emailError);
@@ -135,9 +135,9 @@ export const useAuthStore = defineStore('auth', {
             }
         },
 
-        async getToken() {
+        async getToken(forceRefresh = false) {
             if (this.user) {
-                return await this.user.getIdToken(true);
+                return await this.user.getIdToken(forceRefresh);
             }
             return null;
         },

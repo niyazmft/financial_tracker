@@ -133,3 +133,9 @@ The scripts live in `backend/scripts/`:
 ## Demo Data
 
 Demo transactions can be seeded from the onboarding wizard (**Try sample data**) or via `POST /api/demo-data` (see [API.md](API.md)). They use the bank `Demo Bank` and reference prefix `DEMO-`. **Settings → Remove sample data** (or `DELETE /api/demo-data`) deletes only those demo records.
+
+## Query Behaviour
+
+- NocoDB caps a single `records` page at **1 000 rows**. The backend uses `nocodbService.getAllRecords()` (paginated) whenever a complete result set is required, instead of a single `getRecords(..., { limit: 10000 })` call.
+- Hot read queries use NocoDB's `fields` parameter to fetch only required columns (for example `Id,date,amount,description,categories_id` for transactions), reducing payload size without changing the schema.
+- NocoDB calls use a configurable timeout (`NOCODB_TIMEOUT_MS`) and GET requests retry once on timeout/network/5xx errors; mutations are not automatically retried.

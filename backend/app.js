@@ -3,12 +3,13 @@ const path = require('path');
 const cors = require('cors');
 const morgan = require('morgan');
 const compression = require('compression');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('./middleware/rateLimiter');
 const logger = require('./config/logger');
 const env = require('./config/env');
 const routes = require('./routes');
 const AppError = require('./utils/AppError');
 const errorHandler = require('./middleware/errorHandler');
+const { invalidateUserCache, defaultApiCacheControl } = require('./middleware/responseCache');
 
 const app = express();
 
@@ -24,6 +25,10 @@ app.use(compression());
 app.use(morgan('combined', { stream: logger.stream }));
 app.use(cors());
 app.use(express.json());
+// Clear a user's cached GET responses after any successful mutation.
+app.use(invalidateUserCache);
+// Default browser caching policy for API reads (routes with responseCache override max-age).
+app.use('/api', defaultApiCacheControl);
 app.use(express.static(path.join(__dirname, '..', 'dist')));
 
 // Routes

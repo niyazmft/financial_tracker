@@ -1,5 +1,5 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const taggingRulesController = require('../controllers/taggingRulesController');
 const { authenticateToken } = require('../middleware/authMiddleware');
 

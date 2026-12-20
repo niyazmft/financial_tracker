@@ -86,7 +86,8 @@ const goToBudgets = () => {
 const loadAnomalies = async () => {
   loadError.value = false;
   try {
-    const response = await api.fetchAnomalies();
+    // Dashboard's advisory already includes the anomaly list; reuse it to avoid a second full scan.
+    const response = await api.fetchAdvisory();
     if (response.success) {
       anomalies.value = response.anomalies || [];
     }

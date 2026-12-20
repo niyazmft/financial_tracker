@@ -39,7 +39,7 @@ frontend/           # Vue 3 SPA
   tests/            # mirrors components/composables/stores/utils/views
 docs/               # Configuration, database, API and integration guides
 infrastructure/
-  docker/           # Postgres + NocoDB containers
+  docker/           # Postgres + NocoDB containers (+ optional Redis cache profile)
   ecosystem.config.js  # PM2 production config
 dist/               # Vite build output (gitignored)
 ```
@@ -126,8 +126,8 @@ pnpm run pm2:logs               # View logs
 - **Required (backend)**: `FIREBASE_SERVICE_ACCOUNT_KEY_JSON` (service account JSON contents or base64 encoding; no file-path support) and NocoDB connection: `NOCODB_API_URL` (base URL only, no `/api/v1` suffix), `NOCODB_API_TOKEN`, `NOCODB_PROJECT_ID`, and the 9 `*_TABLE_ID` values printed by `db:setup`
 - **Frontend Firebase**: `REACT_APP_FIREBASE_*` client config (API key, auth domain, project ID, app ID; optional measurement ID) is read by the backend and served through `/api/firebase-config`
 - **NocoDB defaults**: `SALARY_CATEGORY_ID` (default `10`) and `SPENDING_CATEGORY_TYPE` (default `spending`) can be overridden if your schema differs
-- **Bundled Docker stack only**: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `NC_AUTH_JWT_SECRET` are read by `infrastructure/docker/docker-compose.yml`, not by the app at runtime
-- **Optional**: cloud AI (`AI_*`), Telegram (`TELEGRAM_*`, including `TELEGRAM_POLLING` and `TELEGRAM_STORE_PATH`), SMTP (`SMTP_*`); documented in `.env.example`, `docs/CONFIGURATION.md`, and `docs/INTEGRATIONS.md`; the app degrades gracefully when unset
+- **Bundled Docker stack only**: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `NC_AUTH_JWT_SECRET` are read by `infrastructure/docker/docker-compose.yml`, not by the app at runtime. An optional Redis service is available under the `cache` Compose profile.
+- **Optional**: cloud AI (`AI_*`), Telegram (`TELEGRAM_*`, including `TELEGRAM_POLLING` and `TELEGRAM_STORE_PATH`), SMTP (`SMTP_*`), and performance/caching tuning (`NOCODB_TIMEOUT_MS`, `NOCODB_RESOLVE_IP`, `RESPONSE_CACHE_TTL_MS`, `CACHE_BACKEND` (`memory` default / `redis` / `none`), `REDIS_URL`, `CACHE_KEY_PREFIX`); documented in `.env.example` and `docs/CONFIGURATION.md`; the app degrades gracefully when unset.
 - **Reverse proxy**: set `TRUST_PROXY` only when deployed behind a trusted proxy so rate limiting sees real client IPs
 - **NEVER commit**: `.env`, `.env.backup-*`, service account JSON, API keys, Telegram bot token/webhook secret, SMTP password, and any local certificate/path overrides
 - Firebase project association: `firebase use --add`
@@ -177,6 +177,8 @@ New backend features in `controllers/` or `services/` MUST have corresponding te
 - API base: `frontend/src/services/api.js`; state-aware instance (`useApi`): `frontend/src/services/apiInstance.js`; Firebase client: `frontend/src/services/firebase.js`
 - CSV import parser: `frontend/src/utils/csvImport.js`
 - NocoDB adapter: `backend/services/nocodbService.js`
+- Cache store (memory/redis/none, versioned keys): `backend/services/cacheStore.js`; response cache middleware: `backend/middleware/responseCache.js`; rate limiter wrapper: `backend/middleware/rateLimiter.js`
+- Advisory/anomaly pipeline: `backend/services/intelligenceService.js`, `backend/services/anomalyService.js`, `backend/services/cashFlowService.js`
 - AI layer: `backend/services/aiService.js` (+ context helpers in `backend/services/aiContextService.js`; optional cloud AI, graceful fallback)
 - Finance Assistant: `frontend/src/components/Ai/FinanceAssistant.vue` (floating chat widget + consent gate)
 - Telegram bot: `backend/services/telegramService.js` (+ link store `backend/services/telegramStore.js`)
@@ -208,17 +210,21 @@ The following are deliberate architectural decisions. If a future audit flags th
 
 `vite.config.mjs` bundles all PrimeVue dependencies (`primevue`, `@primevue`, `primeicons`) into a single `vendor-primevue` chunk via `manualChunks`. This is an **intentional bundling strategy** — not a bug or performance defect. Per-component tree-shaking is already applied at import level (each view imports from `primevue/xxx`). The ~980 kB ungzipped chunk (≈200 kB gzip) is accepted as a trade-off for simpler caching and fewer HTTP requests.
 
-### Force Token Refresh (P2-13)
+### Token Refresh (P2-13)
 
-`frontend/src/stores/auth.js` uses `getIdToken(true)` to force a Firebase token network refresh on **every** API call. This is an **intentional security trade-off** — it guarantees zero stale-token risk at the cost of per-call latency. A future optimization may move to `getIdToken(false)` (cached) with 401-retry force-refresh, but the current behavior is by design, not a bug.
+`frontend/src/stores/auth.js` uses the cached Firebase token (`getIdToken(false)`) for normal API calls. `authenticatedRequest` in `frontend/src/services/api.js` retries once with a forced refresh (`getIdToken(true)`) when a request returns 401. This replaces the previous per-call forced refresh: it keeps stale-token recovery while avoiding a Firebase network round-trip on every request.
 
 ### Knip False Positives (P2-20)
 
 Knip (`pnpm run lint:unused`) flags some exports that are **internally-used utilities**, not dead code. For example, `getFirebaseApp` in `firebase.js` is consumed by `getFirebaseAuth` and `getFirebaseAnalytics` (both exported). Before deleting any Knip-reported unused export, verify internal references within the same module. Do not blindly delete exports flagged by automated tools.
 
+### Response Caching & Shared Redis Backend
+
+Read-heavy authenticated GET endpoints are cached per user through `backend/services/cacheStore.js` (`CACHE_BACKEND=memory` default, `redis` shared across instances, `none` disables). Cache keys include global + per-user version counters bumped by `invalidateUserCache` after any successful mutation (authenticated → user version, unauthenticated webhooks → global version); category caches use the same store with a category version. The Redis backend uses `redis` + `rate-limit-redis` and falls back to in-memory/uncached behavior if unavailable. API responses send `Cache-Control: private, no-cache`; the frontend fetch layer uses `cache: 'no-store'`, a 30 s per-token GET cache with in-flight dedupe, and clears on mutations/BroadcastChannel/focus. NocoDB reads should use `getAllRecords()` (a single NocoDB page is capped at 1 000 rows) with `fields` projections for hot paths; the advisory endpoint fetches transactions once and reuses them for anomalies, missing entries, and forecast, and the Dashboard lazy-loads inactive tabs.
+
 ### Rate Limiting (express-rate-limit)
 
-Every router uses `express-rate-limit` rather than custom middleware because GitHub CodeQL's `js/missing-rate-limiting` query only recognizes supported libraries. Keep the library and per-route-group limits when adding routes. Trust proxy is opt-in via `TRUST_PROXY` (`backend/app.js`); leave it empty when exposed directly. Limiter stores are in-memory per process.
+Every router uses `express-rate-limit` rather than custom middleware because GitHub CodeQL's `js/missing-rate-limiting` query only recognizes supported libraries. Keep the library and per-route-group limits when adding routes. Trust proxy is opt-in via `TRUST_PROXY` (`backend/app.js`); leave it empty when exposed directly. Limiter and API/category caches use in-memory stores per process by default; set `CACHE_BACKEND=redis` + `REDIS_URL` to share versioned caches and the rate-limit store across instances (fallback to memory/`none` when unavailable).
 
 ### Cloud AI Only (Optional)
 
@@ -240,11 +246,11 @@ The onboarding wizard persists `{ uid, step, currency, monthlyIncome }` to `sess
 
 1. **Vite root is `frontend/`** - paths in vite.config.mjs are relative to this
 2. **Build output goes to `dist/`** at root, not frontend/dist
-3. **NocoDB**: The bundled stack runs in Docker on 8080, but the app connects to `NOCODB_API_URL` (base URL only; no `/api/v1` suffix) and requires NocoDB to be healthy before startup. NocoDB 2026.12+ compatibility is intentional: read columns from table metadata `.columns` (the old `/columns` GET was removed), create relations with `POST /api/v2/meta/tables/:id/columns` (`uidt: 'LinkToAnotherRecord'`), use `Decimal` (not bigint `Number`) for money columns, and use `(field,is,null)` for null filters. Table name `bank_statments` is spelled that way in the live schema—do not "fix" it.
+3. **NocoDB**: The bundled stack runs in Docker on 8080, but the app connects to `NOCODB_API_URL` (base URL only; no `/api/v1` suffix) and requires NocoDB to be healthy before startup. NocoDB 2026.12+ compatibility is intentional: read columns from table metadata `.columns` (the old `/columns` GET was removed), create relations with `POST /api/v2/meta/tables/:id/columns` (`uidt: 'LinkToAnotherRecord'`), use `Decimal` (not bigint `Number`) for money columns, and use `(field,is,null)` for null filters. Table name `bank_statments` is spelled that way in the live schema—do not "fix" it. NocoDB caps a single records page at 1 000 rows; use `getAllRecords()` (paginated) and the `fields` query parameter for complete or hot result sets.
 4. **Lint-staged runs on pre-commit** - but don't rely on it; lint before committing
 5. **Financial calculations**: Use net sum (pos + neg), not absolute values. Use `frontend/src/utils/installmentCalculator.js` for precision.
 6. **AbortController**: Required for rapid-fire requests (filters, search) to prevent race conditions.
-7. **Rate limiting**: all routers use `express-rate-limit` (CodeQL requires a recognized library). Stores are in-memory per process; set `TRUST_PROXY` behind proxies or use a shared store for multi-instance deployments.
+7. **Rate limiting**: all routers use `express-rate-limit` (CodeQL requires a recognized library). Stores are in-memory per process by default; set `CACHE_BACKEND=redis` + `REDIS_URL` for the shared Redis rate-limit store, and set `TRUST_PROXY` behind proxies.
 8. **Uploads**: CSV uploads are limited to 10 MB in `backend/middleware/uploadMiddleware.js` (matches the import dialog UI).
 9. **Theme tokens**: avoid raw hex/slate/blue colors; keep `styles/main.css` tokens and `theme/preset.js` in sync, and use `settingsStore.setTheme()` for theme changes.
 10. **Markdown lint hang**: `pnpm run lint:md` can hang on the quoted `'**/*.md'` glob in some local environments; lint changed files directly with `pnpm exec markdownlint <files>`. CI still runs `pnpm run lint:all`.

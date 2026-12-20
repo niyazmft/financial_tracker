@@ -80,6 +80,51 @@ describe('Category Service', () => {
         });
     });
 
+    describe('getCategoriesForUser', () => {
+        it('caches per-user category lists including global categories', async () => {
+            const list = [{ Id: 1, category_name: 'Salary', type: 'earning' }];
+            getRecordsStub.resolves({ list });
+
+            const first = await categoryService.getCategoriesForUser('user123', true);
+            const second = await categoryService.getCategoriesForUser('user123', true);
+
+            assert.deepStrictEqual(first, list);
+            assert.strictEqual(first, second);
+            assert.ok(getRecordsStub.calledOnce);
+            assert.strictEqual(
+                getRecordsStub.firstCall.args[1].where,
+                '(user_id,eq,user123)~or(user_id,is,null)'
+            );
+        });
+
+        it('uses the user-only filter when includeGlobal is false', async () => {
+            getRecordsStub.resolves({ list: [] });
+
+            await categoryService.getCategoriesForUser('user123', false);
+
+            assert.strictEqual(getRecordsStub.firstCall.args[1].where, '(user_id,eq,user123)');
+        });
+
+        it('returns an empty list and logs on error', async () => {
+            getRecordsStub.rejects(new Error('NocoDB Error'));
+
+            const result = await categoryService.getCategoriesForUser('user123', true);
+
+            assert.deepStrictEqual(result, []);
+            assert.ok(consoleErrorStub.calledOnce);
+        });
+
+        it('refetches after the cache is cleared', async () => {
+            getRecordsStub.resolves({ list: [] });
+
+            await categoryService.getCategoriesForUser('user123', true);
+            categoryService.clearCategoryCache();
+            await categoryService.getCategoriesForUser('user123', true);
+
+            assert.strictEqual(getRecordsStub.callCount, 2);
+        });
+    });
+
     describe('getCategories', () => {
         it('should fetch categories successfully', async () => {
             const mockList = [{ Id: 1, category_name: 'Salary', type: 'earning' }];

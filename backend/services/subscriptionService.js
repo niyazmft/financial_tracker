@@ -136,12 +136,12 @@ const _analyzeGroupForRecurrence = (group) => {
 };
 
 exports.findRecurringTransactions = async (verifiedUserId) => {
-    const response = await nocodbService.getRecords(BANK_STATEMENTS_TABLE_ID, {
+    const transactions = await nocodbService.getAllRecords(BANK_STATEMENTS_TABLE_ID, {
         where: `(user_id,eq,${verifiedUserId})`,
         sort: '-date',
-        limit: 10000,
+        limit: 1000,
+        fields: 'description,amount,categories_id,date'
     });
-    const transactions = response.list || [];
 
     const groupedTransactions = _groupTransactionsForRecurrence(transactions);
 

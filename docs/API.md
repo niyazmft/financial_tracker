@@ -57,9 +57,13 @@ Requires `AI_API_KEY`; `/api/ai/ask` and `/api/ai/csv-mapping` return `503` when
 - `POST /api/demo-data` — seed sample transactions.
 - `DELETE /api/demo-data` — remove only demo transactions.
 
+## Response Caching
+
+Read-heavy authenticated GET endpoints are cached per user in the shared cache store (`CACHE_BACKEND=memory` by default, `redis` shared across instances, `none` disables caching) with a configurable TTL (`RESPONSE_CACHE_TTL_MS`, default 45 s). Cached responses include `X-Cache: HIT|MISS` and `Cache-Control: private, no-cache`; the browser fetch layer also uses `cache: 'no-store'`. Any successful mutation bumps a per-user (or global, for unauthenticated webhooks such as Telegram) version key, invalidating affected responses across all instances when Redis is enabled. `/api/anomalies/advisory` already includes the anomaly list, so clients can reuse it instead of calling `/api/anomalies` separately.
+
 ## Rate Limits
 
-All route groups are rate-limited per client IP with `express-rate-limit` over a 15-minute window; excess requests receive HTTP `429` with `{ "status": "error", "message": "Too many requests, please try again later." }`. Each group has its own in-memory counter (per process):
+All route groups are rate-limited per client IP with `express-rate-limit` over a 15-minute window; excess requests receive HTTP `429` with `{ "status": "error", "message": "Too many requests, please try again later." }`. Each group has its own counter; counters are in-memory per process by default and use a shared Redis store (`rate-limit-redis`) when `CACHE_BACKEND=redis` and `REDIS_URL` are configured (with automatic fallback to memory):
 
 | Scope | Limit (requests / 15 min) |
 | --- | ---: |

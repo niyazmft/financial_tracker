@@ -45,6 +45,7 @@ import { onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from './stores/auth';
 import { useSettingsStore } from './stores/settings';
+import { useFinanceStore } from './stores/finance';
 import Navigation from './components/Navigation.vue';
 import NotificationModal from './components/NotificationModal.vue';
 import OnboardingWalkthrough from './components/Onboarding/OnboardingWalkthrough.vue';
@@ -56,6 +57,7 @@ import DynamicDialog from 'primevue/dynamicdialog';
 const route = useRoute();
 const authStore = useAuthStore();
 const settingsStore = useSettingsStore();
+const financeStore = useFinanceStore();
 
 onMounted(async () => {
   settingsStore.initTheme();
@@ -71,6 +73,7 @@ onMounted(async () => {
 watch(
   () => authStore.user?.uid ?? null,
   async (uid) => {
+    financeStore.$reset();
     if (uid) {
       await settingsStore.fetchSettings();
     } else {

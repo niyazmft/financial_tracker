@@ -51,10 +51,25 @@
               v-for="group in upcomingPayments"
               :key="group.groupKey"
             >
-              <h3 class="text-xl font-bold mb-6 sticky top-[120px] bg-app-bg/80 backdrop-blur-sm py-2 z-10 border-b border-border-base">
-                {{ group.monthName }}
+              <h3 class="text-xl font-bold mb-6 sticky top-[120px] bg-app-bg/80 backdrop-blur-sm py-2 z-10 border-b border-border-base flex items-center justify-between gap-4">
+                <span>{{ group.monthName }}</span>
+                <div class="flex items-center gap-2">
+                  <span class="tabular-nums">{{ formatCurrency(group.totalAmount) }}</span>
+                  <Button
+                    :icon="expandedGroups[group.groupKey] ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+                    :aria-label="(expandedGroups[group.groupKey] ? 'Collapse ' : 'Expand ') + group.monthName"
+                    :aria-expanded="expandedGroups[group.groupKey]"
+                    severity="secondary"
+                    text
+                    rounded
+                    @click="toggleGroup(group.groupKey)"
+                  />
+                </div>
               </h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div
+                v-if="expandedGroups[group.groupKey]"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              >
                 <Card
                   v-for="payment in group.installments"
                   :key="payment.Id"
@@ -543,6 +558,7 @@ const isSaving = ref(false);
 const categories = ref([]);
 const rawInstallments = ref([]);
 const expandedPlans = reactive({});
+const expandedGroups = reactive({});
 
 const showAddModal = ref(false);
 const showEditModal = ref(false);
@@ -573,6 +589,18 @@ let editingPlanId = null;
 
 const upcomingPayments = computed(() => processor.processUpcomingPayments(rawInstallments.value));
 const allPlans = computed(() => processor.processAllPlans(rawInstallments.value));
+
+watch(upcomingPayments, (groups) => {
+    groups.forEach((group, index) => {
+        if (expandedGroups[group.groupKey] === undefined) {
+            expandedGroups[group.groupKey] = index === 0;
+        }
+    });
+}, { immediate: true });
+
+const toggleGroup = (groupKey) => {
+    expandedGroups[groupKey] = !expandedGroups[groupKey];
+};
 const scheduleTotal = computed(() => schedulePreview.value.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0));
 
 watch(() => [addForm.total_amount, addForm.start_date, addForm.installments_count, addForm.frequency], () => {
@@ -600,9 +628,9 @@ onMounted(async () => {
         router.push('/login');
         return;
     }
+    fetchData();
     await financeStore.fetchCategories();
     categories.value = financeStore.categories;
-    fetchData();
 });
 
 const markAsPaid = (id) => {

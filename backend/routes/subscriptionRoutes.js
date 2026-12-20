@@ -1,7 +1,8 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const subscriptionController = require('../controllers/subscriptionController');
 const { authenticateToken } = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.use(apiRateLimiter);
 
 router
     .route('/')
-    .get(authenticateToken, subscriptionController.getSubscriptions)
+    .get(authenticateToken, responseCache(), subscriptionController.getSubscriptions)
     .post(authenticateToken, subscriptionController.createSubscription);
 
 router

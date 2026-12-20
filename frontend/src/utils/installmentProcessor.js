@@ -37,10 +37,13 @@ export function processUpcomingPayments(installments) {
                 monthName: monthYear.monthName,
                 year: monthYear.year,
                 month: monthYear.month,
+                totalAmount: 0,
                 installments: []
             };
         }
         
+        groups[key].totalAmount += parseFloat(inst.installment_payment) || 0;
+
         groups[key].installments.push({
             ...inst,
             planName: getItemName(inst),

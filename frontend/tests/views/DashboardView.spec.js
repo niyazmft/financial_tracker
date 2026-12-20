@@ -14,7 +14,12 @@ describe('DashboardView.vue', () => {
                 HistoryPanel: { template: '<div class="stub-history"></div>' },
                 SavingsGoalsPanel: { template: '<div class="stub-savings"></div>' },
                 // Use actual slot rendering for Tabs components
-                Tabs: { template: '<div><slot /></div>' },
+                Tabs: {
+                    name: 'Tabs',
+                    props: ['modelValue'],
+                    emits: ['update:value'],
+                    template: '<div><slot /></div>'
+                },
                 TabList: { template: '<div><slot /></div>' },
                 Tab: { template: '<div><slot /></div>' },
                 TabPanels: { template: '<div><slot /></div>' },
@@ -39,5 +44,18 @@ describe('DashboardView.vue', () => {
         expect(text).toContain('Cash Flow Forecast');
         expect(text).toContain('Cash Flow History');
         expect(text).toContain('Savings Goals');
+    });
+
+    it('only mounts the active tab panel and switches on tab change', async () => {
+        const wrapper = mount(DashboardView, mountOptions);
+
+        expect(wrapper.find('.stub-forecast').exists()).toBe(true);
+        expect(wrapper.find('.stub-history').exists()).toBe(false);
+        expect(wrapper.find('.stub-savings').exists()).toBe(false);
+
+        await wrapper.findComponent({ name: 'Tabs' }).vm.$emit('update:value', 'history');
+
+        expect(wrapper.find('.stub-history').exists()).toBe(true);
+        expect(wrapper.find('.stub-forecast').exists()).toBe(false);
     });
 });
