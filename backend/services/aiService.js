@@ -213,7 +213,7 @@ async function answerQuestion({ question, context, userId }) {
         userId,
         model: env.AI.MODEL,
         maxTokens: 500,
-        system: 'You are FinTrack, a concise personal-finance assistant. Answer using ONLY the provided data. If the data is insufficient, say what is missing. Never invent numbers. Keep answers under 150 words.',
+        system: 'You are Finance Assistant, a concise personal-finance assistant. Answer using ONLY the provided data. If the data is insufficient, say what is missing. Never invent numbers. Keep answers under 150 words.',
         user: `Financial context (JSON):\n${JSON.stringify(context)}\n\nQuestion: ${question}`,
     });
 }

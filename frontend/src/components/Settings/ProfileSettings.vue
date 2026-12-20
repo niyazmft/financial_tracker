@@ -41,25 +41,27 @@
           <div class="flex flex-col gap-2">
             <label
               for="name"
-              class="text-sm font-medium text-text-sub"
+              class="form-label"
             >Name</label>
             <InputText
               id="name"
               v-model="form.name"
               name="name"
               autocomplete="name"
+              class="w-full"
             />
           </div>
           <div class="flex flex-col gap-2">
             <label
               for="email"
-              class="text-sm font-medium text-text-sub"
+              class="form-label"
             >Email</label>
             <InputText
               id="email"
               v-model="form.email"
               name="email"
               autocomplete="email"
+              class="w-full"
             />
           </div>
         </div>
@@ -69,7 +71,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="currency"
-              class="text-sm font-medium text-text-sub"
+              class="form-label"
             >Currency</label>
             <Select
               id="currency"
@@ -78,12 +80,13 @@
               option-label="label"
               option-value="code"
               placeholder="Select Currency"
+              class="w-full"
             />
           </div>
           <div class="flex flex-col gap-2">
             <label
               for="timezone"
-              class="text-sm font-medium text-text-sub"
+              class="form-label"
             >Timezone</label>
             <Select
               id="timezone"
@@ -93,13 +96,14 @@
               option-value="value"
               filter
               placeholder="Select Timezone"
+              class="w-full"
             />
           </div>
         </div>
 
         <!-- Income Estimate -->
         <div class="flex flex-col gap-2">
-          <label class="text-sm font-medium text-text-sub">Monthly Income Estimate</label>
+          <label class="form-label">Monthly Income Estimate</label>
           <div class="flex items-center gap-2">
             <InputNumber
               v-model="form.monthly_income_estimate"

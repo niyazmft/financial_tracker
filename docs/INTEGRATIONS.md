@@ -20,7 +20,7 @@ AI features are **opt-in and cloud-only** (no local model tier). Set `AI_API_KEY
 
 ### Features
 
-- **Ask FinTrack**: floating Q&A assistant available on authenticated pages; consent is requested before the first cloud request.
+- **Finance Assistant**: floating chat assistant available on authenticated pages; consent is requested before the first cloud request.
 - **Budget suggestions**: "Suggest budgets from my spending" uses the last 3 months of spending, refined by AI when configured (calculated fallback otherwise).
 - **Expense parsing**: free-text expenses (Telegram `/add` or plain text) use AI when available and fall back to a deterministic parser.
 - **Dashboard advisory**: `intelligenceService` optionally rewrites the template advisory with AI, always falling back to the template if the call fails.

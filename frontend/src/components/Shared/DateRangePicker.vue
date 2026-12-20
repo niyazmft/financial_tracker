@@ -13,12 +13,12 @@
     <Popover
       id="date_range_overlay"
       ref="op"
-      class="w-[450px]"
+      class="w-[min(28rem,calc(100vw-1.5rem))]"
     >
       <div class="flex flex-col gap-4 p-2">
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-medium">From</label>
+            <label class="form-label">From</label>
             <DatePicker
               v-model="tempRange.start"
               date-format="yy-mm-dd"
@@ -27,7 +27,7 @@
             />
           </div>
           <div class="flex flex-col gap-2">
-            <label class="text-sm font-medium">To</label>
+            <label class="form-label">To</label>
             <DatePicker
               v-model="tempRange.end"
               date-format="yy-mm-dd"
@@ -49,7 +49,7 @@
           />
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-surface-200 dark:border-surface-700">
+        <div class="flex justify-end gap-2 border-t border-border-base pt-2">
           <Button
             label="Cancel"
             severity="secondary"

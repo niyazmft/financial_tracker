@@ -1,5 +1,9 @@
 <template>
-  <div>
+  <div class="min-h-screen">
+    <a
+      href="#main-content"
+      class="skip-link"
+    >Skip to content</a>
     <!-- Startup: auth (Firebase config + session) must resolve before the app renders -->
     <div
       v-if="!authStore.authReady"
@@ -15,7 +19,10 @@
       <!-- The new Vue Navigation Component -->
       <Navigation v-if="!route.meta.hideNavbar" />
 
-      <main class="main-content pt-16">
+      <main
+        id="main-content"
+        class="min-h-[calc(100vh-4rem)]"
+      >
         <!-- Router View for page components like Dashboard, Transactions, etc. -->
         <router-view />
       </main>
@@ -28,7 +35,7 @@
       <!-- Global Notification Modal (Legacy) -->
       <NotificationModal />
       <OnboardingWalkthrough v-if="authStore.user" />
-      <AskFinTrack v-if="authStore.user && !route.meta.hideNavbar" />
+      <FinanceAssistant v-if="authStore.user && !route.meta.hideNavbar" />
     </template>
   </div>
 </template>
@@ -41,7 +48,7 @@ import { useSettingsStore } from './stores/settings';
 import Navigation from './components/Navigation.vue';
 import NotificationModal from './components/NotificationModal.vue';
 import OnboardingWalkthrough from './components/Onboarding/OnboardingWalkthrough.vue';
-import AskFinTrack from './components/Ai/AskFinTrack.vue';
+import FinanceAssistant from './components/Ai/FinanceAssistant.vue';
 import Toast from 'primevue/toast';
 import ConfirmDialog from 'primevue/confirmdialog';
 import DynamicDialog from 'primevue/dynamicdialog';

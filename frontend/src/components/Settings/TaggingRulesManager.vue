@@ -2,9 +2,9 @@
   <div>
     <Card>
       <template #header>
-        <div class="flex justify-between items-center px-4 pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
           <div>
-            <h3 class="text-lg font-bold">
+            <h3 class="text-lg font-semibold tracking-tight">
               Tagging Rules
             </h3>
             <p class="text-sm text-text-sub">
@@ -40,9 +40,9 @@
           <div
             v-for="rule in rules"
             :key="rule.Id"
-            class="flex items-center justify-between p-3 bg-hover-bg rounded-lg border border-border-base"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-base bg-hover-bg p-3"
           >
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
               <span class="text-sm font-medium">"{{ rule.keyword }}"</span>
               <i class="pi pi-arrow-right text-text-mute text-xs" />
               <Tag
@@ -78,19 +78,26 @@
       v-model:visible="showRuleModal"
       :header="editingRuleId ? 'Edit Tagging Rule' : 'Add New Tagging Rule'"
       modal
-      :style="{ width: '450px' }"
+      :style="{ width: 'min(450px, calc(100vw - 2rem))' }"
     >
       <div class="flex flex-col gap-4 py-2">
         <div class="flex flex-col gap-2">
-          <label for="rule-keyword">Keyword</label>
+          <label
+            for="rule-keyword"
+            class="form-label"
+          >Keyword</label>
           <InputText
             id="rule-keyword"
             v-model="ruleForm.keyword"
             placeholder="e.g. Netflix"
+            class="w-full"
           />
         </div>
         <div class="flex flex-col gap-2">
-          <label for="rule-category">Category</label>
+          <label
+            for="rule-category"
+            class="form-label"
+          >Category</label>
           <Select
             id="rule-category"
             v-model="ruleForm.categories_id"
@@ -98,11 +105,12 @@
             option-label="category_name"
             option-value="Id"
             placeholder="Select Category"
+            class="w-full"
           />
         </div>
         <small
           v-if="ruleError"
-          class="p-error"
+          class="text-sm text-danger"
         >{{ ruleError }}</small>
       </div>
       <template #footer>

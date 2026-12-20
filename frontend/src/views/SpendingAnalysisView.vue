@@ -1,15 +1,11 @@
 <template>
-  <div class="p-4 md:p-8 max-w-7xl mx-auto">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-3xl font-bold text-text-main">
-          Spending Analysis
-        </h1>
-        <p class="mt-1 text-sm text-text-sub">
-          Analyze your expenses across different categories to understand your spending patterns.
-        </p>
-      </div>
-      <div class="flex items-center gap-4">
+  <div class="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Insights"
+      title="Spending Analysis"
+      subtitle="Analyze your expenses across categories to understand your spending patterns."
+    >
+      <template #actions>
         <DateRangePicker 
           :start-date="currentRange.startDate" 
           :end-date="currentRange.endDate" 
@@ -22,10 +18,26 @@
           outlined
           @click="refreshData"
         />
-      </div>
+      </template>
+    </PageHeader>
+
+    <div
+      v-if="error"
+      class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-base bg-danger-subtle px-4 py-3 text-sm text-danger"
+      role="alert"
+    >
+      <span>{{ error }}</span>
+      <Button
+        label="Retry"
+        icon="pi pi-refresh"
+        size="small"
+        severity="secondary"
+        outlined
+        @click="refreshData"
+      />
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2 md:mb-8 md:gap-6">
       <!-- Spending Breakdown Card -->
       <Card>
         <template #title>
@@ -45,6 +57,7 @@
               type="SpendingBar"
               :data="breakdownData"
               :loading="loading"
+              label="Spending breakdown by category"
             />
           </div>
         </template>
@@ -73,6 +86,7 @@
               type="SpendingLine"
               :data="trendData"
               :loading="loading"
+              label="12-month spending trend"
             />
           </div>
         </template>
@@ -86,6 +100,7 @@
           :value="categoryData"
           :loading="loading"
           class="p-datatable-sm"
+          responsive-layout="scroll"
         >
           <Column
             field="categoryName"
@@ -130,6 +145,7 @@ import { useFinance } from '../composables/useFinance';
 import * as utils from '../utils/utils';
 import AppChart from '../components/Shared/AppChart.vue';
 import DateRangePicker from '../components/Shared/DateRangePicker.vue';
+import PageHeader from '../components/Shared/PageHeader.vue';
 
 // PrimeVue components
 import Card from 'primevue/card';
@@ -145,6 +161,7 @@ const api = useApi();
 const { formatCurrency } = useFinance();
 
 const loading = ref(false);
+const error = ref('');
 const categoryData = ref([]);
 const breakdownData = ref(null);
 const trendData = ref(null);
@@ -178,6 +195,7 @@ const handleDateRangeUpdate = ({ start, end }) => {
 
 const fetchData = async (start, end) => {
     loading.value = true;
+    error.value = '';
     currentRange.startDate = start;
     currentRange.endDate = end;
     try {
@@ -202,6 +220,7 @@ const fetchData = async (start, end) => {
         categoryData.value = bData.categoryData || [];
     } catch (err) {
         console.error(err);
+        error.value = 'Could not load spending data. Please try again.';
     } finally {
         loading.value = false;
     }

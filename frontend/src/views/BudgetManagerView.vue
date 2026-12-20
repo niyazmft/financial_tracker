@@ -1,15 +1,12 @@
 <template>
-  <div class="p-4 md:p-8 max-w-7xl mx-auto">
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-text-main">
-        Budget Management
-      </h1>
-      <p class="mt-1 text-sm text-text-sub">
-        Create and manage your budgets to stay on track.
-      </p>
-    </div>
+  <div class="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Planning"
+      title="Budget Management"
+      subtitle="Create and manage your budgets to stay on track."
+    />
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 md:gap-6">
       <!-- Create Budget Form -->
       <Card>
         <template #title>
@@ -19,7 +16,10 @@
           <div class="flex flex-col gap-6">
             <template v-if="categories.length > 0">
               <div class="flex flex-col gap-2">
-                <label for="budget-category">Category</label>
+                <label
+                  for="budget-category"
+                  class="form-label"
+                >Category</label>
                 <CategoryPicker
                   v-model="createForm.categories_id"
                   placeholder="Select a category"
@@ -35,7 +35,10 @@
             </div>
             
             <div class="flex flex-col gap-2">
-              <label for="budget-amount">Target Amount</label>
+              <label
+                for="budget-amount"
+                class="form-label"
+              >Target Amount</label>
               <InputNumber
                 v-model="createForm.target_amount"
                 input-id="budget-amount"
@@ -47,7 +50,10 @@
             </div>
 
             <div class="flex flex-col gap-2">
-              <label for="budget-start-date">Period</label>
+              <label
+                for="budget-start-date"
+                class="form-label"
+              >Period</label>
               <div class="grid grid-cols-2 gap-2">
                 <DatePicker
                   v-model="createForm.start_date"
@@ -91,7 +97,7 @@
           Your Current Budgets
         </template>
         <template #content>
-          <div class="flex flex-col gap-4 max-h-[60vh] overflow-y-auto pr-2">
+          <div class="flex flex-col gap-4">
             <div
               v-if="loadingBudgets"
               class="text-center py-8"
@@ -166,7 +172,7 @@
       v-model:visible="showEditModal"
       header="Edit Budget"
       modal
-      :style="{ width: '400px' }"
+      :style="{ width: 'min(400px, calc(100vw - 2rem))' }"
     >
       <div class="flex flex-col gap-4 py-2">
         <template v-if="categories.length > 0">
@@ -223,7 +229,7 @@
       v-model:visible="showSuggestions"
       header="Suggested Monthly Budgets"
       modal
-      :style="{ width: '34rem' }"
+      :style="{ width: 'min(34rem, calc(100vw - 2rem))' }"
       :breakpoints="{ '641px': '95vw' }"
     >
       <div
@@ -294,6 +300,7 @@ import * as utils from '../utils/utils';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 import CategoryPicker from '../components/Shared/CategoryPicker.vue';
+import PageHeader from '../components/Shared/PageHeader.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();

@@ -92,7 +92,7 @@
       v-model:visible="showAddGoalModal"
       header="Add New Savings Goal"
       modal
-      :style="{ width: '450px' }"
+      :style="{ width: 'min(450px, calc(100vw - 2rem))' }"
     >
       <div class="flex flex-col gap-4 py-2">
         <div class="flex flex-col gap-2">

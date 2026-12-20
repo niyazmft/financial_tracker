@@ -1,24 +1,22 @@
 <template>
-  <div class="p-4 md:p-8 max-w-7xl mx-auto">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-3xl font-bold text-text-main">
-          Subscription Tracker
-        </h1>
-        <p class="mt-1 text-sm text-text-sub">
-          Identify and manage your recurring payments.
-        </p>
-      </div>
-      <Button
-        label="Add Subscription"
-        icon="pi pi-plus"
-        @click="openModal()"
-      />
-    </div>
+  <div class="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Planning"
+      title="Subscription Tracker"
+      subtitle="Identify and manage your recurring payments."
+    >
+      <template #actions>
+        <Button
+          label="Add Subscription"
+          icon="pi pi-plus"
+          @click="openModal()"
+        />
+      </template>
+    </PageHeader>
 
     <!-- Active Subscriptions Section -->
-    <div class="mb-12">
-      <h2 class="text-xl font-bold text-text-main mb-4">
+    <div class="mb-8">
+      <h2 class="mb-4 text-lg font-semibold text-text-main">
         Active Subscriptions
       </h2>
       
@@ -72,7 +70,7 @@
               <Tag
                 :value="sub.billing_cycle"
                 severity="info"
-                class="capitalize text-[10px]"
+                class="capitalize text-xs"
               />
               <Tag
                 v-if="sub.auto_renewal"
@@ -88,7 +86,7 @@
                 <i class="pi pi-calendar text-xs" />
                 <span>Next: <b>{{ formatDateDisplay(sub.next_payment_date) }}</b></span>
               </div>
-              <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all">
+              <div class="flex justify-end gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
                 <Button
                   icon="pi pi-pencil"
                   :aria-label="'Edit ' + sub.name + ' subscription'"
@@ -114,7 +112,7 @@
 
     <!-- Suggestions Section -->
     <div v-if="suggestedSubscriptions.length > 0">
-      <h2 class="text-xl font-bold text-text-main mb-4 flex items-center gap-2">
+      <h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-text-main">
         <i class="pi pi-lightbulb text-warning" />
         Suggested from Transactions
       </h2>
@@ -160,7 +158,7 @@
       v-model:visible="showModal"
       :header="modalTitle"
       modal
-      :style="{ width: '450px' }"
+      :style="{ width: 'min(450px, calc(100vw - 2rem))' }"
     >
       <div class="flex flex-col gap-4 py-2">
         <div class="flex flex-col gap-2">
@@ -257,6 +255,7 @@ import * as utils from '../utils/utils';
 import { useConfirm } from 'primevue/useconfirm';
 import { useToast } from 'primevue/usetoast';
 import CategoryPicker from '../components/Shared/CategoryPicker.vue';
+import PageHeader from '../components/Shared/PageHeader.vue';
 
 // PrimeVue components
 import Card from 'primevue/card';

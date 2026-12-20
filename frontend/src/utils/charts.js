@@ -177,7 +177,7 @@ export function createSpendingLineChart(canvasId, chartData) {
             label: 'Monthly Spending',
             data,
             borderColor: utils.getCssVariableValue('--color-primary'),
-            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+            backgroundColor: utils.getCssVariableValue('--chart-fill-1'),
             fill: true,
             tension: 0.4,
             pointRadius: 4,
@@ -235,16 +235,16 @@ export function createCashFlowForecastChart(canvasId, chartData, warningThreshol
             datasets.push({
                 label: 'Possible Range',
                 data: bandHigh,
-                borderColor: 'rgba(59, 130, 246, 0.0)',
-                backgroundColor: 'rgba(59, 130, 246, 0.10)',
+                borderColor: 'transparent',
+                backgroundColor: utils.getCssVariableValue('--chart-fill-2'),
                 fill: '-1',
                 pointRadius: 0,
                 tension: 0.4
             }, {
                 label: 'Possible Range',
                 data: bandLow,
-                borderColor: 'rgba(59, 130, 246, 0.0)',
-                backgroundColor: 'rgba(59, 130, 246, 0.10)',
+                borderColor: 'transparent',
+                backgroundColor: utils.getCssVariableValue('--chart-fill-2'),
                 fill: false,
                 pointRadius: 0,
                 tension: 0.4
@@ -255,7 +255,7 @@ export function createCashFlowForecastChart(canvasId, chartData, warningThreshol
             label: 'Projected Balance',
             data: balances,
             borderColor: utils.getCssVariableValue('--color-primary'),
-            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+            backgroundColor: utils.getCssVariableValue('--chart-fill-1'),
             fill: true,
             tension: 0.4,
             pointRadius: 0,

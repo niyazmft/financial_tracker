@@ -1,15 +1,11 @@
 <template>
-  <div class="p-4 md:p-8 max-w-7xl mx-auto">
-    <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-3xl font-bold text-text-main">
-          Reports
-        </h1>
-        <p class="mt-1 text-sm text-text-sub">
-          A plain-language look at your earnings and spending over time.
-        </p>
-      </div>
-      <div class="flex items-center gap-2">
+  <div class="mx-auto w-full max-w-7xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Insights"
+      title="Reports"
+      subtitle="A plain-language look at your earnings and spending over time."
+    >
+      <template #actions>
         <Button
           icon="pi pi-refresh"
           aria-label="Refresh data"
@@ -32,53 +28,51 @@
           outlined
           @click="printReport"
         />
-      </div>
+      </template>
+    </PageHeader>
+
+    <div
+      v-if="error"
+      class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-base bg-danger-subtle px-4 py-3 text-sm text-danger"
+      role="alert"
+    >
+      <span>{{ error }}</span>
+      <Button
+        label="Retry"
+        icon="pi pi-refresh"
+        size="small"
+        severity="secondary"
+        outlined
+        @click="loadAll"
+      />
     </div>
 
     <!-- Earnings summary -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-      <Card>
-        <template #content>
-          <div class="flex items-center gap-3 mb-1">
-            <i class="pi pi-arrow-up text-xl text-success" />
-            <p class="text-xs font-bold uppercase tracking-wider text-text-sub">
-              {{ salary.lastMonthName }}
-            </p>
-          </div>
-          <p class="text-2xl font-bold text-success">
-            {{ formatCurrency(salary.lastMonthEarnings) }}
-          </p>
-        </template>
-      </Card>
-      <Card>
-        <template #content>
-          <div class="flex items-center gap-3 mb-1">
-            <i class="pi pi-arrow-up text-xl text-text-sub" />
-            <p class="text-xs font-bold uppercase tracking-wider text-text-sub">
-              {{ salary.previousMonthName }}
-            </p>
-          </div>
-          <p class="text-2xl font-bold">
-            {{ formatCurrency(salary.previousMonthEarnings) }}
-          </p>
-        </template>
-      </Card>
-      <Card>
-        <template #content>
-          <div class="flex items-center gap-3 mb-1">
-            <i class="pi pi-chart-line text-xl text-info" />
-            <p class="text-xs font-bold uppercase tracking-wider text-text-sub">
-              Month-over-month
-            </p>
-          </div>
-          <p :class="['text-2xl font-bold', salary.percentageChange >= 0 ? 'text-success' : 'text-danger']">
-            {{ formatPercentage(salary.percentageChange) }}
-          </p>
-        </template>
-      </Card>
+    <div class="mb-6 grid grid-cols-1 gap-4 md:mb-8 md:grid-cols-3 md:gap-6">
+      <StatCard
+        :label="salary.lastMonthName || 'Last month earnings'"
+        :value="formatCurrency(salary.lastMonthEarnings)"
+        icon="pi pi-arrow-up"
+        delta-tone="positive"
+        :loading="loading"
+      />
+      <StatCard
+        :label="salary.previousMonthName || 'Previous month earnings'"
+        :value="formatCurrency(salary.previousMonthEarnings)"
+        icon="pi pi-calendar"
+        :loading="loading"
+      />
+      <StatCard
+        label="Month-over-month"
+        :value="formatPercentage(salary.percentageChange)"
+        icon="pi pi-chart-line"
+        :delta="formatPercentage(salary.percentageChange)"
+        :delta-tone="salary.percentageChange >= 0 ? 'positive' : 'negative'"
+        :loading="loading"
+      />
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 md:gap-6">
       <!-- Monthly spending trend -->
       <Card>
         <template #title>
@@ -90,12 +84,12 @@
         <template #content>
           <div class="mb-4 flex items-baseline gap-2">
             <p class="text-3xl font-bold">
-              {{ formatCurrency(spending.statistics?.totalSpending) }}
+              {{ formatCurrency(spending?.statistics?.totalSpending) }}
             </p>
             <Tag
-              v-if="spending.statistics?.monthOverMonthChange !== undefined"
-              :value="formatPercentage(spending.statistics.monthOverMonthChange)"
-              :severity="spending.statistics.monthOverMonthChange >= 0 ? 'danger' : 'success'"
+              v-if="spending?.statistics?.monthOverMonthChange !== undefined"
+              :value="formatPercentage(spending?.statistics?.monthOverMonthChange)"
+              :severity="spending?.statistics?.monthOverMonthChange >= 0 ? 'danger' : 'success'"
             />
           </div>
           <div class="h-64 relative">
@@ -103,6 +97,7 @@
               type="SpendingLine"
               :data="spending"
               :loading="loading"
+              label="Monthly spending trend"
             />
           </div>
         </template>
@@ -119,7 +114,7 @@
         <template #content>
           <div class="mb-4">
             <p class="text-3xl font-bold">
-              {{ formatCurrency(categories.statistics?.totalSpending) }}
+              {{ formatCurrency(categories?.statistics?.totalSpending) }}
             </p>
           </div>
           <div class="h-64 relative">
@@ -127,6 +122,7 @@
               type="SpendingBar"
               :data="categories"
               :loading="loading"
+              label="Spending by category"
             />
           </div>
         </template>
@@ -143,6 +139,8 @@ import { useApi } from '../services/apiInstance';
 import { useFinance } from '../composables/useFinance';
 import * as utils from '../utils/utils';
 import AppChart from '../components/Shared/AppChart.vue';
+import PageHeader from '../components/Shared/PageHeader.vue';
+import StatCard from '../components/Shared/StatCard.vue';
 
 // PrimeVue components
 import Card from 'primevue/card';
@@ -156,6 +154,7 @@ const { formatCurrency } = useFinance();
 const formatPercentage = utils.formatPercentage;
 
 const loading = ref(false);
+const error = ref('');
 const salary = reactive({
     lastMonthEarnings: 0,
     previousMonthEarnings: 0,
@@ -168,6 +167,7 @@ const categories = ref(null);
 
 const loadAll = async () => {
     loading.value = true;
+    error.value = '';
     try {
         const now = new Date();
         const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -186,6 +186,7 @@ const loadAll = async () => {
         categories.value = categoryData;
     } catch (err) {
         console.error('Error loading reports:', err);
+        error.value = 'Could not load reports. Please try again.';
     } finally {
         loading.value = false;
     }

@@ -29,6 +29,7 @@ export class ChartComponent {
 
         this.chartInstance = null;
         this.resizeObserver = null;
+        this.themeObserver = null;
         this.currentBreakpoint = null; // Stores the active breakpoint (e.g., 'sm', 'md', 'lg')
 
         // Define breakpoints, matching Tailwind's defaults
@@ -53,6 +54,7 @@ export class ChartComponent {
         if (!this.canvas || !this.parent) return;
 
         this._setupResizeObserver();
+        this._setupThemeObserver();
         // Initial render based on current size
         this._checkBreakpointAndRender();
     }
@@ -64,6 +66,20 @@ export class ChartComponent {
         this.resizeObserver = new ResizeObserver(this._handleResize);
         // Observe the parent element to react to its size changes
         this.resizeObserver.observe(this.parent);
+    }
+
+    /**
+     * Re-renders the chart when the app switches between light and dark themes.
+     */
+    _setupThemeObserver() {
+        if (typeof MutationObserver === 'undefined' || !document?.documentElement) return;
+        this.themeObserver = new MutationObserver(() => {
+            this._renderChart();
+        });
+        this.themeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
     }
 
     /**
@@ -174,6 +190,10 @@ export class ChartComponent {
         if (this.resizeObserver) {
             this.resizeObserver.disconnect();
             this.resizeObserver = null;
+        }
+        if (this.themeObserver) {
+            this.themeObserver.disconnect();
+            this.themeObserver = null;
         }
         if (this.chartInstance) {
             this.chartInstance.destroy();

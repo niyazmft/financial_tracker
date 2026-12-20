@@ -151,7 +151,7 @@
                 rounded 
                 severity="secondary" 
                 size="small"
-                class="opacity-0 group-hover:opacity-100 transition-opacity"
+                class="opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                 @click="handleDismissWarning(warning.id)"
               />
             </div>

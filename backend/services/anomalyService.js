@@ -98,7 +98,18 @@ const detectMissingEntries = async (userId) => {
         .filter(([, sets]) => sets.size >= monthsCount * 0.6) // Appeared in 60% of recorded months
         .map(([day]) => parseInt(day));
 
-    const today = new Date();
+    const ordinalSuffix = (value) => {
+    const mod100 = value % 100;
+    if (mod100 >= 11 && mod100 <= 13) return 'th';
+    switch (value % 10) {
+        case 1: return 'st';
+        case 2: return 'nd';
+        case 3: return 'rd';
+        default: return 'th';
+    }
+};
+
+const today = new Date();
     const missing = [];
 
     expectedPaydays.forEach(day => {
@@ -116,7 +127,7 @@ const detectMissingEntries = async (userId) => {
                 missing.push({
                     type: 'missing_income',
                     expectedDay: day,
-                    message: `Expected income around the ${day}th has not been detected yet this month.`,
+                    message: `Expected income around the ${day}${ordinalSuffix(day)} has not been detected yet this month.`,
                     severity: 'high'
                 });
             }

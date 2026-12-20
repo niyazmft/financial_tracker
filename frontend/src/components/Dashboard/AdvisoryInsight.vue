@@ -71,34 +71,57 @@
       </div>
     </Message>
 
-    <!-- Data present: stale-data hint (optional) then the advisory statement -->
+    <!-- Data present: one unified insight card, with freshness note integrated when data is stale -->
     <template v-else>
-      <Message
-        v-if="staleDays !== null && staleDays > 3"
-        severity="warn"
-        icon="pi pi-exclamation-triangle"
-        :closable="false"
-        class="mb-3"
-      >
-        Your latest recorded transaction is {{ staleDays }} day{{ staleDays === 1 ? '' : 's' }} old. Insights are most useful with fresh data.
-      </Message>
-
       <Card
         v-if="advisoryStatement"
         class="advisory-card"
       >
         <template #header>
-          <div class="flex items-center gap-2 px-4 pt-4">
-            <i class="pi pi-comment text-info" />
-            <h3 class="text-lg font-bold text-text-main">
-              Money at a glance
-            </h3>
+          <div class="advisory-header">
+            <div class="flex items-center gap-3">
+              <span
+                class="advisory-icon"
+                aria-hidden="true"
+              >
+                <i class="pi pi-comment" />
+              </span>
+              <div>
+                <h3 class="text-base font-semibold tracking-tight text-text-main">
+                  Money at a glance
+                </h3>
+                <p class="mt-0.5 text-xs text-text-sub">
+                  Your financial outlook for the next 30 days
+                </p>
+              </div>
+            </div>
+            <span
+              v-if="isStale"
+              class="advisory-stale-pill"
+            >
+              <i
+                class="pi pi-clock"
+                aria-hidden="true"
+              />
+              {{ staleDays }} day{{ staleDays === 1 ? '' : 's' }} old
+            </span>
           </div>
         </template>
         <template #content>
-          <p class="text-text-main leading-relaxed">
+          <p class="text-sm leading-relaxed text-text-main md:text-[0.95rem]">
             {{ advisoryStatement }}
           </p>
+          <div
+            v-if="isStale"
+            class="advisory-stale-note"
+            role="status"
+          >
+            <i
+              class="pi pi-exclamation-triangle"
+              aria-hidden="true"
+            />
+            <span>Your latest recorded transaction is {{ staleDays }} day{{ staleDays === 1 ? '' : 's' }} old. Insights are most useful with fresh data.</span>
+          </div>
         </template>
       </Card>
     </template>
@@ -106,7 +129,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useApi } from '../../services/apiInstance';
 import Message from 'primevue/message';
 import Card from 'primevue/card';
@@ -121,6 +144,7 @@ const advisoryStatement = ref('');
 const loadError = ref(false);
 const seeding = ref(false);
 const seedError = ref('');
+const isStale = computed(() => staleDays.value !== null && staleDays.value > 3);
 
 const loadAdvisory = async () => {
   isLoading.value = true;
@@ -161,6 +185,54 @@ loadAdvisory();
 
 <style scoped>
 .advisory-card :deep(.p-card-header) {
-  border-bottom: 1px solid var(--p-content-border-color, #e5e7eb);
+  padding: 0;
+  border-bottom: 1px solid var(--border-base);
+}
+
+.advisory-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.advisory-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.advisory-stale-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background: var(--warning-subtle);
+  color: var(--warning);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.advisory-stale-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--warning-subtle);
+  color: var(--warning);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 </style>

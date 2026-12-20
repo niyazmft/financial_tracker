@@ -1,15 +1,12 @@
 <template>
-  <div class="p-4 md:p-8 max-w-4xl mx-auto">
-    <div class="mb-8">
-      <h1 class="text-3xl font-bold text-text-main">
-        Settings
-      </h1>
-      <p class="mt-2 text-text-sub">
-        Manage your account settings and preferences.
-      </p>
-    </div>
+  <div class="mx-auto w-full max-w-5xl px-4 pb-10 pt-6 md:px-8 md:pb-14 md:pt-8">
+    <PageHeader
+      eyebrow="Account"
+      title="Settings"
+      subtitle="Manage your account, preferences, integrations, and setup."
+    />
 
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-6">
       <!-- Modular Components -->
       <ProfileSettings v-model="userForm" />
       
@@ -21,7 +18,7 @@
           Organize how you track your income and expenses
         </template>
         <template #content>
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="text-sm">
                 Manage, rename, or merge your transaction categories.
@@ -47,7 +44,7 @@
         </template>
         <template #content>
           <div class="flex flex-col gap-6">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-sm font-bold">
                   Anomaly Detection
@@ -68,7 +65,7 @@
               v-if="anomalyDetection.enabled"
               class="flex flex-col gap-2"
             >
-              <label class="text-sm font-medium">
+              <label class="form-label">
                 Alert Level: {{ alertLevel }}
                 <i
                   v-tooltip="'How easily we flag unusual spending. Higher = more alerts (catches small changes). Lower = fewer alerts (only big changes).'"
@@ -89,7 +86,7 @@
 
             <Divider />
 
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 class="text-sm font-bold">
                   Theme
@@ -103,7 +100,7 @@
                 :options="themeOptions"
                 option-label="label"
                 option-value="value"
-                class="w-32"
+                class="w-36"
                 @change="handleThemeChange"
               />
             </div>
@@ -146,7 +143,7 @@
       </Card>
 
       <!-- Global Save Button -->
-      <div class="flex justify-end pt-4 mb-20">
+      <div class="flex justify-end pt-2 pb-2">
         <Button
           label="Save All Changes"
           icon="pi pi-save"
@@ -174,6 +171,7 @@ import TaggingRulesManager from '../components/Settings/TaggingRulesManager.vue'
 import SecuritySettings from '../components/Settings/SecuritySettings.vue';
 import TelegramSettings from '../components/Settings/TelegramSettings.vue';
 import CategoryManagerDialog from '../components/Shared/CategoryManagerDialog.vue';
+import PageHeader from '../components/Shared/PageHeader.vue';
 
 // PrimeVue components
 import Card from 'primevue/card';
