@@ -27,15 +27,15 @@
         </TabList>
         <TabPanels class="bg-transparent px-0 py-5">
           <TabPanel value="forecast">
-            <ForecastPanel />
+            <ForecastPanel v-if="activeTab === 'forecast'" />
           </TabPanel>
 
           <TabPanel value="history">
-            <HistoryPanel />
+            <HistoryPanel v-if="activeTab === 'history'" />
           </TabPanel>
 
           <TabPanel value="savings">
-            <SavingsGoalsPanel />
+            <SavingsGoalsPanel v-if="activeTab === 'savings'" />
           </TabPanel>
         </TabPanels>
       </Tabs>

@@ -47,7 +47,7 @@ This project and everyone participating in it is governed by our [Code of Conduc
    ```bash
    cp .env.example .env
    # Edit .env with your Firebase and NocoDB credentials
-   # Optional integrations (cloud AI, Telegram, SMTP, TRUST_PROXY) are documented in .env.example
+   # Optional integrations (cloud AI, Telegram, SMTP, TRUST_PROXY, Redis cache) are documented in .env.example
    ```
 
 4. **Start Infrastructure**
@@ -59,6 +59,8 @@ This project and everyone participating in it is governed by our [Code of Conduc
    ```
 
    Then run `pnpm run db:setup` from the root and copy the printed table IDs into `.env`.
+
+   Optional shared cache: `docker compose --env-file ../../.env --profile cache up -d` starts a loopback-only Redis instance; then set `CACHE_BACKEND=redis` and `REDIS_URL=redis://localhost:6379` in `.env` (see [docs/CONFIGURATION.md](docs/CONFIGURATION.md)).
 
 5. **Start Development Servers**
 

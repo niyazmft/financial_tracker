@@ -1,5 +1,10 @@
 const nocodbService = require('../services/nocodbService');
-const { getCategoryMapping } = require('../services/categoryService');
+const {
+    getCategoryMapping,
+    getCategoriesForUser,
+    fetchCategoriesFromDB,
+    clearCategoryCache
+} = require('../services/categoryService');
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../utils/AppError');
 const env = require('../config/env');
@@ -11,31 +16,17 @@ const env = require('../config/env');
 const getCategories = catchAsync(async (req, res, _next) => {
     const verifiedUserId = req.user.uid;
 
-    const categoriesTableId = env.NOCODB.TABLES.CATEGORIES;
-    
     // Strict equality check to prevent truthiness bugs where string 'false' evaluates to true
     const includeGlobal = req.query.includeGlobal === 'true';
-    const filters = [`(user_id,eq,${verifiedUserId})`];
+    const categories = await getCategoriesForUser(verifiedUserId, includeGlobal);
 
-    if (includeGlobal) {
-        filters.push('(user_id,is,null)');
-    }
-
-    const whereClause = filters.join('~or');
-    
-    const response = await nocodbService.getRecords(categoriesTableId, { where: whereClause });
-    const categories = response.list || [];
-    
     res.status(200).json({ success: true, categories });
 });
 
 const getCategoryTypes = catchAsync(async (req, res, _next) => {
     const verifiedUserId = req.user.uid;
-    const categoriesTableId = env.NOCODB.TABLES.CATEGORIES;
-    const whereClause = `(user_id,eq,${verifiedUserId})`;
-
-    const response = await nocodbService.getRecords(categoriesTableId, { where: whereClause, limit: 1000 });
-    const categories = response.list || [];
+    const categoriesData = await fetchCategoriesFromDB(verifiedUserId);
+    const categories = categoriesData ? categoriesData.allCategories : [];
     
     const types = [...new Set(categories.map(c => c.type).filter(Boolean))];
 
@@ -62,6 +53,7 @@ const createCategory = catchAsync(async (req, res, next) => {
         type,
         user_id: verifiedUserId
     });
+    await clearCategoryCache();
     
     res.status(201).json({ success: true, category: response });
 });
@@ -88,6 +80,7 @@ const updateCategory = catchAsync(async (req, res, next) => {
     if (type) updatePayload.type = type;
 
     const response = await nocodbService.updateRecord(categoriesTableId, updatePayload);
+    await clearCategoryCache();
 
     res.status(200).json({ success: true, category: response });
 });
@@ -134,6 +127,7 @@ const deleteCategory = catchAsync(async (req, res, next) => {
 
     // 4. Delete the original category
     await nocodbService.deleteRecord(CATEGORIES, id);
+    await clearCategoryCache();
 
     res.status(200).json({ success: true, message: 'Category deleted and records merged successfully.' });
 });

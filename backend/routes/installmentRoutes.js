@@ -1,8 +1,9 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const router = express.Router();
 const installmentController = require('../controllers/installmentController');
 const { authenticateToken } = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const apiRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -12,7 +13,7 @@ const apiRateLimiter = rateLimit({
 
 router.use(apiRateLimiter);
 
-router.get('/', authenticateToken, installmentController.getInstallments);
+router.get('/', authenticateToken, responseCache(), installmentController.getInstallments);
 router.patch('/', authenticateToken, installmentController.updateInstallment);
 router.patch('/batch', authenticateToken, installmentController.batchUpdateInstallments);
 router.delete('/:id', authenticateToken, installmentController.deleteInstallment);

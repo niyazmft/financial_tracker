@@ -1,5 +1,9 @@
-const { detectSpendingAnomalies, detectMissingEntries } = require('./anomalyService');
+const { detectSpendingAnomalies, detectMissingEntries, fetchAllTransactions } = require('./anomalyService');
 const { computeForecast } = require('./cashFlowService');
+const { getEarningCategoryIds } = require('./categoryService');
+const { getLookaheadDates } = require('../utils/dateUtils');
+const nocodbService = require('./nocodbService');
+const env = require('../config/env');
 const aiService = require('./aiService');
 const logger = require('../config/logger');
 
@@ -58,16 +62,49 @@ function computeConfidenceBands(dailyBalances, anomalyCount) {
 /**
  * Orchestrates the Intelligence Loop.
  */
-const getUnifiedAdvisory = async (userId, settings = { sensitivity: 3 }) => {
-    // 1. Detect anomalies first
-    const { anomalies } = await detectSpendingAnomalies(userId, settings.sensitivity);
-    const missingEntries = await detectMissingEntries(userId);
+const getUnifiedAdvisory = async (userId, settings = {}) => {
+    const sensitivity = settings.sensitivity || 3;
+    const duration = 30;
+    const { startDate, endDate } = getLookaheadDates(duration);
+    const tables = env.NOCODB.TABLES;
+
+    // 1. Fetch the shared dataset once (and parallelize independent reads).
+    const [transactions, budgetsRes, installmentsRes, earningCategoryIds] = await Promise.all([
+        fetchAllTransactions(userId),
+        nocodbService.getRecords(tables.BUDGETS, {
+            where: `(user_id,eq,${userId})~and(is_active,eq,true)`,
+            fields: 'Id,categories_id,target_amount,start_date,end_date'
+        }),
+        nocodbService.getRecords(tables.INSTALLMENTS, {
+            where: `(user_id,eq,${userId})~and(start_date,ge,exactDate,${startDate})~and(start_date,le,exactDate,${endDate})~and(paid,eq,false)`,
+            fields: 'start_date,installment_payment'
+        }),
+        getEarningCategoryIds(userId)
+    ]);
+
+    // 2. Run anomaly and missing-entry detection on the same transaction set.
+    const anomalyEnabled = settings.userSettings === undefined
+        ? true
+        : Boolean(settings.userSettings.anomaly_detection_enabled);
+    const [{ anomalies }, missingEntries] = await Promise.all([
+        anomalyEnabled
+            ? detectSpendingAnomalies(userId, sensitivity, transactions)
+            : Promise.resolve({ anomalies: [] }),
+        detectMissingEntries(userId, transactions)
+    ]);
     const anomalyMask = new Set(anomalies.map(a => a.id));
 
-    // 2. Compute forecast using anomaly normalization
+    // 3. Compute forecast using anomaly normalization and the already-fetched data.
     const forecast = await computeForecast(userId, {
-        duration: 30,
-        anomalyMask
+        duration,
+        anomalyMask,
+        preloaded: {
+            transactions,
+            settings: settings.userSettings,
+            budgets: budgetsRes.list || [],
+            installments: installmentsRes.list || [],
+            earningCategoryIds
+        }
     });
 
     // 3. Synthesize insights

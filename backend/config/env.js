@@ -1,6 +1,12 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
+const optionalInt = (value, fallback) => {
+    if (value === undefined || value === null || value === '') return fallback;
+    const parsed = parseInt(value, 10);
+    return Number.isFinite(parsed) ? parsed : fallback;
+};
+
 module.exports = {
     PORT: process.env.PORT || 3000,
     FRONTEND_URL: process.env.FRONTEND_URL || `http://localhost:${process.env.PORT || 3000}`,
@@ -10,11 +16,25 @@ module.exports = {
     // When set (e.g. "1" for one proxy hop), enables Express trust proxy so
     // rate limiting keys on the real client IP.
     TRUST_PROXY: process.env.TRUST_PROXY || '',
+    // In-memory per-user API GET response cache TTL in ms. Set to 0 to disable.
+    RESPONSE_CACHE_TTL_MS: optionalInt(process.env.RESPONSE_CACHE_TTL_MS, 45000),
+
+    // Shared cache backend: memory (default, per-process), redis (shared across
+    // instances, requires REDIS_URL), or none (disable caching).
+    CACHE: {
+        BACKEND: (process.env.CACHE_BACKEND || 'memory').toLowerCase(),
+        REDIS_URL: process.env.REDIS_URL || '',
+        KEY_PREFIX: process.env.CACHE_KEY_PREFIX || 'fintrack:',
+    },
 
     // NocoDB Configuration
     NOCODB: {
         API_URL: process.env.NOCODB_API_URL,
         API_TOKEN: process.env.NOCODB_API_TOKEN,
+        TIMEOUT_MS: optionalInt(process.env.NOCODB_TIMEOUT_MS, 15000),
+        // Optional opt-in IP override for the NOCODB_API_URL hostname.
+        // Leave empty to use standard DNS (cloud/local default).
+        RESOLVE_IP: process.env.NOCODB_RESOLVE_IP || '',
         TABLES: {
             BANK_STATEMENTS: process.env.BANK_STATEMENTS_TABLE_ID,
             CATEGORIES: process.env.CATEGORIES_TABLE_ID,

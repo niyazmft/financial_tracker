@@ -1,9 +1,10 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const router = express.Router();
 const transactionController = require('../controllers/transactionController');
 const upload = require('../middleware/uploadMiddleware');
 const { authenticateToken } = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const apiRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -23,8 +24,8 @@ const importRateLimiter = rateLimit({
 router.use(apiRateLimiter);
 router.use(authenticateToken);
 
-router.get('/', transactionController.getTransactions);
-router.get('/stats', transactionController.getTransactionStats);
+router.get('/', responseCache(), transactionController.getTransactions);
+router.get('/stats', responseCache(), transactionController.getTransactionStats);
 router.get('/:id', transactionController.getTransactionById);
 router.post('/', transactionController.createTransaction);
 router.put('/:id', transactionController.updateTransaction);

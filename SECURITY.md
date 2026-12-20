@@ -63,6 +63,8 @@ The following are generally not considered security issues:
 - Never commit `.env`, AI API keys, SMTP passwords, or Telegram bot/webhook secrets; rotate any exposed secret immediately
 - Set `TRUST_PROXY` only when running behind a trusted reverse proxy
 - Use a strong `TELEGRAM_WEBHOOK_SECRET` when exposing the Telegram webhook publicly
+- Never expose Redis publicly: the optional local Compose `cache` profile binds to `127.0.0.1` without authentication for local development. For shared or remote Redis use authentication and TLS (`rediss://` with credentials), or leave `CACHE_BACKEND=memory`/`none`
+- Leave `NOCODB_RESOLVE_IP` empty unless your host DNS resolver is broken; it is an opt-in override for the `NOCODB_API_URL` hostname
 
 ## Security Measures in Place
 
@@ -73,7 +75,8 @@ The following are generally not considered security issues:
 - ✅ Automated CI/CD with security checks
 - ✅ Input validation on all API endpoints
 - ✅ Firebase Authentication for secure access
-- ✅ Per-IP rate limiting on all API route groups (`express-rate-limit`)
+- ✅ Per-IP rate limiting on all API route groups (`express-rate-limit`), optionally backed by Redis for multi-instance deployments
+- ✅ Per-user versioned response caching invalidated on mutations, cached Firebase token reuse with 401 refresh retry, and request deduplication
 - ✅ Domain-allowlisted profile-image proxy
 - ✅ Optional cloud AI with server-side keys, PII redaction, user consent, and monthly usage caps
 - ✅ Telegram webhook secret validation and expiring one-time link codes

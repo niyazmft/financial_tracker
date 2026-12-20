@@ -8,11 +8,11 @@ exports.getGoalsWithProgress = async (verifiedUserId) => {
     // Fetch all transactions for the user
     // Optimization: In a real app with millions of records, we would aggregate this in the DB.
     // For now, fetching all is consistent with other parts of this app.
-    const allTransactionsResponse = await nocodbService.getRecords(BANK_STATEMENTS_TABLE_ID, {
+    const transactions = await nocodbService.getAllRecords(BANK_STATEMENTS_TABLE_ID, {
         where: `(user_id,eq,${verifiedUserId})`,
-        limit: 10000 // Fetch a large enough sample
+        limit: 1000,
+        fields: 'amount'
     });
-    const transactions = allTransactionsResponse.list || [];
 
     let totalIncome = 0;
     let totalExpenses = 0;

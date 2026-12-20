@@ -139,6 +139,15 @@ describe('installmentProcessor', () => {
       expect(resultUpcoming[0].installments[0].amount).toBeUndefined();
     });
 
+    it('calculates a monthly total for each upcoming group', () => {
+      const result = processUpcomingPayments(mockInstallments);
+
+      // Oct 2023: IDs 1 (100) + 4 (200)
+      expect(result[0].totalAmount).toBe(300);
+      // Nov 2023: ID 3 (50)
+      expect(result[1].totalAmount).toBe(50);
+    });
+
     it('handles empty installments array', () => {
       const result = processUpcomingPayments([]);
       expect(result).toEqual([]);

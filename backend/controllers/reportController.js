@@ -60,7 +60,7 @@ const getLastMonthSalary = catchAsync(async (req, res, next) => {
     const fetchEarnings = async (start, end) => {
         const dateFilter = `(date,ge,exactDate,${start})~and(date,le,exactDate,${end})`;
         const whereClause = `${userFilter}~and${categoriesFilter}~and${dateFilter}`;
-        const response = await nocodbService.getRecords(BANK_STATEMENTS_TABLE_ID, { where: whereClause });
+        const response = await nocodbService.getRecords(BANK_STATEMENTS_TABLE_ID, { where: whereClause, fields: 'amount' });
         return response.list || [];
     };
 
@@ -118,7 +118,7 @@ const getMonthlySpending = catchAsync(async (req, res, next) => {
     const dateRangeFilter = `(date,ge,exactDate,${actualStartDate})~and(date,le,exactDate,${actualEndDate})`;
     const whereClause = `${userFilter}~and${categoriesFilter}~and${dateRangeFilter}`;
     
-    const records = await nocodbService.getAllRecords(BANK_STATEMENTS_TABLE_ID, { where: whereClause, limit: 1000, sort: 'date' });
+    const records = await nocodbService.getAllRecords(BANK_STATEMENTS_TABLE_ID, { where: whereClause, limit: 1000, sort: 'date', fields: 'date,amount' });
     
     const monthlyTotals = {};
     let currentMonth = new Date(actualStartDate);
@@ -216,7 +216,7 @@ const getCategorySpending = catchAsync(async (req, res, next) => {
     const dateRangeFilter = `(date,ge,exactDate,${validatedStart})~and(date,le,exactDate,${validatedEnd})`;
     const whereClause = `${userFilter}~and${categoriesFilter}~and${dateRangeFilter}`;
     
-    const records = await nocodbService.getAllRecords(BANK_STATEMENTS_TABLE_ID, { where: whereClause, limit: 1000, sort: 'categories_id' });
+    const records = await nocodbService.getAllRecords(BANK_STATEMENTS_TABLE_ID, { where: whereClause, limit: 1000, sort: 'categories_id', fields: 'amount,categories_id' });
     
     const categoryTotals = {};
     targetCategories.forEach(catId => {

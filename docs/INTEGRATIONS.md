@@ -60,3 +60,7 @@ Linked chats and link codes are stored in `backend/data/telegram-links.json` (gi
 ## Email (SMTP)
 
 Welcome messages and password resets are sent with Nodemailer + Handlebars templates (`backend/services/emailService.js`). Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`; when SMTP credentials are unset in development, Ethereal (fake SMTP) is used for testing.
+
+## Shared Cache & Optional Redis
+
+All integrations work with the default in-memory cache. Multi-instance deployments can share response/category caches and rate-limit counters by setting `CACHE_BACKEND=redis` + `REDIS_URL` (see [CONFIGURATION.md](CONFIGURATION.md)); if Redis is unavailable the app falls back to in-memory/uncached behavior. Telegram webhook writes are unauthenticated, so successful webhook mutations clear cached API responses globally to prevent stale data for linked users.

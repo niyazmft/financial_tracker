@@ -1,5 +1,5 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const router = express.Router();
 const telegramController = require('../controllers/telegramController');
 const { authenticateToken } = require('../middleware/authMiddleware');

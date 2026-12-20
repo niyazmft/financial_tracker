@@ -48,9 +48,10 @@ const getIntelligenceAdvisory = catchAsync(async (req, res, _next) => {
     
     const settings = list[0] || { anomaly_detection_sensitivity: 3 };
     
-    // 2. Call the Intelligence Loop orchestrator
+    // 2. Call the Intelligence Loop orchestrator (pass the settings record to avoid a second fetch)
     const advisory = await intelligenceService.getUnifiedAdvisory(userId, {
-        sensitivity: settings.anomaly_detection_sensitivity
+        sensitivity: settings.anomaly_detection_sensitivity,
+        userSettings: list[0] || {}
     });
 
     res.json(advisory);

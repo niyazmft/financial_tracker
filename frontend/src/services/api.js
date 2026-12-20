@@ -3,29 +3,110 @@
  */
 
 const API_BASE = '/api';
+const GET_CACHE_TTL_MS = 30 * 1000;
+const CACHEABLE_GET_PATTERNS = [
+    /^\/api\/nocodb\/categories/,
+    /^\/api\/installments/,
+    /^\/api\/transactions/,
+    /^\/api\/budgets\//,
+    /^\/api\/subscriptions/,
+    /^\/api\/savings-goals/,
+    /^\/api\/cash-flow-forecast/,
+    /^\/api\/spending\//,
+    /^\/api\/salary\//,
+    /^\/api\/anomalies/
+];
+
+const isCacheableGet = (method, url) => method === 'GET'
+    && CACHEABLE_GET_PATTERNS.some((pattern) => pattern.test(url));
+
+const isTestEnv = typeof import.meta !== 'undefined'
+    && import.meta.env
+    && import.meta.env.MODE === 'test';
 
 async function apiRequest(url, options = {}) {
     const { signal, ...fetchOptions } = options;
-    const response = await fetch(url, { ...fetchOptions, signal });
+    const response = await fetch(url, { ...fetchOptions, cache: 'no-store', signal });
     
     if (!response.ok) {
         const errorBody = await response.json().catch(() => ({ message: 'No error body' }));
-        throw new Error(`HTTP error! status: ${response.status}, message: ${errorBody.message}`);
+        const error = new Error(`HTTP error! status: ${response.status}, message: ${errorBody.message}`);
+        error.status = response.status;
+        throw error;
     }
     
     return response.status === 204 ? null : response.json();
 }
 
-async function authenticatedRequest(url, options = {}, getToken) {
-    const token = await getToken();
-    const authOptions = {
+async function authenticatedRequest(url, options = {}, getToken, store = null, onInvalidate = null) {
+    const method = (options.method || 'GET').toUpperCase();
+    const cacheable = Boolean(store) && isCacheableGet(method, url);
+
+    const buildOptions = (token) => ({
         ...options,
         headers: {
             ...options.headers,
             'Authorization': `Bearer ${token}`
         }
+    });
+
+    const token = await getToken(false);
+    const cacheKey = cacheable ? `${token}|${url}` : null;
+
+    if (cacheable) {
+        const cached = store.cache.get(cacheKey);
+        if (cached && cached.expiresAt > Date.now()) {
+            return cached.data;
+        }
+        if (cached) store.cache.delete(cacheKey);
+        const pending = store.inflight.get(cacheKey);
+        if (pending) return pending;
+    }
+
+    const invalidate = () => {
+        if (store) {
+            store.cache.clear();
+            store.inflight.clear();
+        }
+        if (onInvalidate) onInvalidate();
     };
-    return apiRequest(url, authOptions);
+
+    const storeResult = (result, usedToken) => {
+        if (!store) return;
+        if (cacheable) {
+            store.cache.set(`${usedToken}|${url}`, { data: result, expiresAt: Date.now() + GET_CACHE_TTL_MS });
+        } else if (method !== 'GET') {
+            invalidate();
+        }
+    };
+
+    const perform = async () => {
+        try {
+            const result = await apiRequest(url, buildOptions(token));
+            storeResult(result, token);
+            return result;
+        } catch (error) {
+            if (error && error.status === 401) {
+                // Retry once with a force-refreshed token in case the cached one expired.
+                if (store && cacheable) store.cache.delete(cacheKey);
+                const refreshedToken = await getToken(true);
+                const result = await apiRequest(url, buildOptions(refreshedToken));
+                storeResult(result, refreshedToken);
+                return result;
+            }
+            throw error;
+        }
+    };
+
+    if (cacheable) {
+        const promise = perform().finally(() => {
+            store.inflight.delete(cacheKey);
+        });
+        store.inflight.set(cacheKey, promise);
+        return promise;
+    }
+
+    return perform();
 }
 
 const buildPublicSetupEndpoints = (request, apiRequest) => ({
@@ -299,10 +380,37 @@ const buildTelegramEndpoints = (request) => ({
 });
 
 export const api = (getToken) => {
+    const store = { cache: new Map(), inflight: new Map() };
+    const clearCache = () => {
+        store.cache.clear();
+        store.inflight.clear();
+    };
 
-    const request = (url, options) => authenticatedRequest(url, options, getToken);
+    let channel = null;
+    const broadcastInvalidation = () => {
+        if (channel && typeof channel.postMessage === 'function') {
+            channel.postMessage('invalidate');
+        }
+    };
+
+    // In the browser, invalidate cache across tabs and when returning to the tab.
+    if (!isTestEnv && typeof window !== 'undefined') {
+        if (typeof window.BroadcastChannel === 'function') {
+            channel = new window.BroadcastChannel('fintrack-api-cache');
+            channel.onmessage = clearCache;
+        }
+        window.addEventListener('focus', clearCache);
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') clearCache();
+            });
+        }
+    }
+
+    const request = (url, options) => authenticatedRequest(url, options, getToken, store, broadcastInvalidation);
 
     return {
+        clearCache,
         ...buildPublicSetupEndpoints(request, apiRequest),
         ...buildLogsEndpoints(request),
         ...buildFinanceDataEndpoints(request),

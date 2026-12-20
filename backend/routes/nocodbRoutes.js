@@ -1,8 +1,9 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const router = express.Router();
 const nocodbController = require('../controllers/nocodbController');
 const { authenticateToken } = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const apiRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -12,8 +13,8 @@ const apiRateLimiter = rateLimit({
 
 router.use(apiRateLimiter);
 
-router.get('/categories', authenticateToken, nocodbController.getCategories);
-router.get('/categories/types', authenticateToken, nocodbController.getCategoryTypes);
+router.get('/categories', authenticateToken, responseCache(), nocodbController.getCategories);
+router.get('/categories/types', authenticateToken, responseCache(), nocodbController.getCategoryTypes);
 router.post('/categories', authenticateToken, nocodbController.createCategory);
 router.patch('/categories/:id', authenticateToken, nocodbController.updateCategory);
 router.delete('/categories/:id', authenticateToken, nocodbController.deleteCategory);

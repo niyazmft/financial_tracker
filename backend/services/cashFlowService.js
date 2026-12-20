@@ -142,16 +142,40 @@ const computeForecast = async (userId, options = {}) => {
 
     const tables = env.NOCODB.TABLES;
 
-    // 1. Fetch Data
-    const [statementsRes, settingsRes, budgetRes, installmentsRes, earningCategoryIds] = await Promise.all([
-        nocodbService.getRecords(tables.BANK_STATEMENTS, { where: `(user_id,eq,${userId})~and(date,le,exactDate,${startDate})`, limit: 10000 }),
-        nocodbService.getRecords(tables.USER_SETTINGS, { where: `(user_id,eq,${userId})` }),
-        nocodbService.getRecords(tables.BUDGETS, { where: `(user_id,eq,${userId})~and(is_active,eq,true)` }),
-        nocodbService.getRecords(tables.INSTALLMENTS, { where: `(user_id,eq,${userId})~and(start_date,ge,exactDate,${startDate})~and(start_date,le,exactDate,${endDate})~and(paid,eq,false)` }),
-        getEarningCategoryIds(userId)
+    // 1. Fetch Data (or reuse preloaded data when called from the advisory orchestrator)
+    const preloaded = options.preloaded || {};
+    const [statementsResult, settingsRes, budgetRes, installmentsRes, earningCategoryIds] = await Promise.all([
+        preloaded.transactions !== undefined
+            ? Promise.resolve(preloaded.transactions)
+            : nocodbService.getAllRecords(tables.BANK_STATEMENTS, {
+                where: `(user_id,eq,${userId})~and(date,le,exactDate,${startDate})`,
+                limit: 1000,
+                fields: 'Id,date,amount,categories_id'
+            }),
+        preloaded.settings !== undefined
+            ? Promise.resolve({ list: preloaded.settings ? [preloaded.settings] : [] })
+            : nocodbService.getRecords(tables.USER_SETTINGS, {
+                where: `(user_id,eq,${userId})`,
+                fields: 'monthly_income_estimate,warning_threshold'
+            }),
+        preloaded.budgets !== undefined
+            ? Promise.resolve({ list: preloaded.budgets })
+            : nocodbService.getRecords(tables.BUDGETS, {
+                where: `(user_id,eq,${userId})~and(is_active,eq,true)`,
+                fields: 'Id,categories_id,target_amount,start_date,end_date'
+            }),
+        preloaded.installments !== undefined
+            ? Promise.resolve({ list: preloaded.installments })
+            : nocodbService.getRecords(tables.INSTALLMENTS, {
+                where: `(user_id,eq,${userId})~and(start_date,ge,exactDate,${startDate})~and(start_date,le,exactDate,${endDate})~and(paid,eq,false)`,
+                fields: 'start_date,installment_payment'
+            }),
+        preloaded.earningCategoryIds !== undefined
+            ? Promise.resolve(preloaded.earningCategoryIds)
+            : getEarningCategoryIds(userId)
     ]);
 
-    const transactions = statementsRes.list || [];
+    const transactions = Array.isArray(statementsResult) ? statementsResult : (statementsResult.list || []);
     const currentBalance = transactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
     
     const settings = settingsRes.list[0] || {};

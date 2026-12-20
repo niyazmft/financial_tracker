@@ -42,6 +42,28 @@ describe('Finance Store - Categories', () => {
         expect(store.categoryTypes).toContain('spending');
     });
 
+    it('should cache categories and only refetch when forced', async () => {
+        mockApi.fetchCategories.mockResolvedValue({
+            success: true,
+            categories: [{ Id: 1, category_name: 'Test' }]
+        });
+        mockApi.fetchCategoryTypes.mockResolvedValue({
+            success: true,
+            types: ['spending', 'earning']
+        });
+
+        await store.fetchCategories();
+        await store.fetchCategories();
+
+        expect(mockApi.fetchCategories).toHaveBeenCalledTimes(1);
+        expect(mockApi.fetchCategoryTypes).toHaveBeenCalledTimes(1);
+
+        await store.fetchCategories(true);
+
+        expect(mockApi.fetchCategories).toHaveBeenCalledTimes(2);
+        expect(mockApi.fetchCategoryTypes).toHaveBeenCalledTimes(2);
+    });
+
     it('should add a new category', async () => {
         const newCat = { Id: 2, category_name: 'New', type: 'spending' };
         mockApi.createCategory.mockResolvedValue({ success: true, category: newCat });

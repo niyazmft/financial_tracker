@@ -1,4 +1,5 @@
 const nocodbService = require('./nocodbService');
+const cacheStore = require('./cacheStore');
 const env = require('../config/env');
 const logger = require('../config/logger');
 const { DEFAULT_CATEGORIES } = require('../config/defaultCategories');
@@ -6,7 +7,6 @@ const { normalizeTurkishChars } = require('../utils/validationUtils');
 
 const { NOCODB } = env;
 
-const categoryCache = new Map();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes in milliseconds
 
 /**
@@ -34,17 +34,15 @@ async function getCategories() {
  * @returns {Promise<Object|null>} The mapped categories and lists.
  */
 async function fetchCategoriesFromDB(verifiedUserId) {
-    // Return cached data if available and not expired
-    const cacheKey = verifiedUserId || 'global';
-    const cachedEntry = categoryCache.get(cacheKey);
-    const now = Date.now();
-
-    if (cachedEntry && (now - cachedEntry.timestamp < CACHE_TTL)) {
-        return cachedEntry.data;
-    }
-
     try {
         const categoriesTableId = NOCODB.TABLES.CATEGORIES;
+        const version = await cacheStore.getGlobalVersion('category');
+        const cacheKey = `cat:mapped:${version}:${verifiedUserId || 'global'}`;
+        const cached = await cacheStore.get(cacheKey);
+        if (cached !== null) {
+            return cached;
+        }
+
         if (!categoriesTableId) {
             logger.warn('Missing CATEGORIES_TABLE_ID, using fallback.');
             return null;
@@ -81,10 +79,7 @@ async function fetchCategoriesFromDB(verifiedUserId) {
         };
 
         // Cache the successful result
-        categoryCache.set(cacheKey, {
-            data: result,
-            timestamp: now,
-        });
+        await cacheStore.set(cacheKey, result, CACHE_TTL);
 
         return result;
         
@@ -149,7 +144,7 @@ async function ensureDefaultCategories(verifiedUserId) {
             created += 1;
         }
 
-        clearCategoryCache();
+        await clearCategoryCache();
         return { created };
     } catch (error) {
         console.error('Failed to create default categories:', error.message);
@@ -188,21 +183,66 @@ async function getOrCreateCategoryByName(verifiedUserId, categoryName, type = 's
         type,
         user_id: verifiedUserId,
     });
-    clearCategoryCache();
+    await clearCategoryCache();
 
     return { id: created.Id, name: desiredName };
+}
+
+/**
+ * Fetch raw categories for a user, optionally including global categories.
+ * Results are cached for CACHE_TTL; category mutations must clear the cache.
+ * @param {string} verifiedUserId
+ * @param {boolean} [includeGlobal=false]
+ * @returns {Promise<Array>} category records
+ */
+async function getCategoriesForUser(verifiedUserId, includeGlobal = false) {
+    try {
+        const categoriesTableId = NOCODB.TABLES.CATEGORIES;
+        const version = await cacheStore.getGlobalVersion('category');
+        const cacheKey = `cat:raw:${version}:${verifiedUserId || 'global'}:${includeGlobal ? 'with-global' : 'user-only'}`;
+        const cached = await cacheStore.get(cacheKey);
+        if (cached !== null) {
+            return cached;
+        }
+
+        if (!categoriesTableId) {
+            logger.warn('Missing CATEGORIES_TABLE_ID, using fallback.');
+            return [];
+        }
+
+        const filters = [];
+        if (verifiedUserId) {
+            filters.push(`(user_id,eq,${verifiedUserId})`);
+        }
+        if (includeGlobal) {
+            filters.push('(user_id,is,null)');
+        }
+
+        const params = { limit: 1000 };
+        if (filters.length > 0) {
+            params.where = filters.join('~or');
+        }
+
+        const { list: categories = [] } = await nocodbService.getRecords(categoriesTableId, params);
+        await cacheStore.set(cacheKey, categories, CACHE_TTL);
+        return categories;
+    } catch (error) {
+        console.error('Error fetching categories dynamically:', error.message);
+        return [];
+    }
 }
 
 /**
  * Clear the category cache (mainly for testing purposes).
  */
 function clearCategoryCache() {
-    categoryCache.clear();
+    return cacheStore.bumpGlobalVersion('category');
 }
 
 module.exports = {
     getCategories,
     fetchCategoriesFromDB,
+    getCategoriesForUser,
     getCategoryMapping,
     getSpendingCategoryIds,
     getEarningCategoryIds,

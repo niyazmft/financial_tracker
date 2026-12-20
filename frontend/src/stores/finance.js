@@ -7,6 +7,7 @@ export const useFinanceStore = defineStore('finance', {
         budgets: [],
         categories: [],
         categoryTypes: [],
+        categoriesLoaded: false,
         loading: false,
         error: null
     }),
@@ -39,14 +40,19 @@ export const useFinanceStore = defineStore('finance', {
             }
         },
 
-        async fetchCategories() {
+        async fetchCategories(force = false) {
+            if (!force && this.categoriesLoaded) {
+                return;
+            }
             try {
                 const api = useApi();
-                const categoriesResponse = await api.fetchCategories();
+                const [categoriesResponse, categoryTypesResponse] = await Promise.all([
+                    api.fetchCategories(),
+                    api.fetchCategoryTypes()
+                ]);
                 this.categories = categoriesResponse.categories || [];
-                
-                const categoryTypesResponse = await api.fetchCategoryTypes();
                 this.categoryTypes = categoryTypesResponse.types || [];
+                this.categoriesLoaded = true;
             } catch (err) {
                 this.error = err.message;
             }

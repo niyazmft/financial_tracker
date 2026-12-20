@@ -1,7 +1,8 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const savingsGoalController = require('../controllers/savingsGoalController');
 const { authenticateToken } = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ router.use(authenticateToken); // Protect all routes
 
 router
     .route('/')
-    .get(savingsGoalController.getGoals)
+    .get(responseCache(), savingsGoalController.getGoals)
     .post(savingsGoalController.createGoal);
 
 router

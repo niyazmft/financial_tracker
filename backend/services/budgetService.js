@@ -93,8 +93,11 @@ async function getActiveBudgets(userId) {
     }
 
     const spendingQuery = `(user_id,eq,${userId})~and(date,ge,exactDate,${minDateStr})~and(date,le,exactDate,${maxDateStr})`;
-    const statementsResponse = await nocodbService.getRecords(statementsTableId, { where: spendingQuery, limit: 10000 });
-    const allTransactions = statementsResponse.list || [];
+    const allTransactions = await nocodbService.getAllRecords(statementsTableId, {
+        where: spendingQuery,
+        limit: 1000,
+        fields: 'date,amount,categories_id'
+    });
 
     // 3. Calculate spent amount per budget in memory
     // Group transactions by category to optimize lookup from O(B*T) to O(B+T)

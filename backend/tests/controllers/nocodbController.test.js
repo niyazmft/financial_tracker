@@ -18,7 +18,10 @@ describe('nocodbController', () => {
             getRecords: sinon.stub().resolves({ list: [] })
         };
         mockCategoryService = {
-            getCategoryMapping: sinon.stub()
+            getCategoryMapping: sinon.stub(),
+            getCategoriesForUser: sinon.stub().resolves([]),
+            fetchCategoriesFromDB: sinon.stub().resolves(null),
+            clearCategoryCache: sinon.stub()
         };
         nocodbController = proxyquire('../../controllers/nocodbController', {
             '../services/nocodbService': mockNocodbService,
@@ -46,16 +49,52 @@ describe('nocodbController', () => {
         it('uses the NocoDB-compatible null filter when includeGlobal=true', async () => {
             req.query = { includeGlobal: 'true' };
             const category = { Id: 1, category_name: 'Groceries & Food' };
-            mockNocodbService.getRecords.resolves({ list: [category] });
+            mockCategoryService.getCategoriesForUser.resolves([category]);
 
             await nocodbController.getCategories(req, res, next);
 
-            assert.strictEqual(mockNocodbService.getRecords.calledOnce, true);
-            const params = mockNocodbService.getRecords.firstCall.args[1];
-            assert.strictEqual(params.where, '(user_id,eq,test-user-id)~or(user_id,is,null)');
+            assert.ok(mockCategoryService.getCategoriesForUser.calledOnceWith('test-user-id', true));
+            assert.strictEqual(mockNocodbService.getRecords.called, false);
             assert.strictEqual(res.status.calledOnceWith(200), true);
             assert.deepStrictEqual(res.json.firstCall.args[0], { success: true, categories: [category] });
             assert.strictEqual(next.called, false);
+        });
+    });
+
+    describe('getCategoryTypes', () => {
+        it('derives types from the cached category list and falls back when empty', async () => {
+            mockCategoryService.fetchCategoriesFromDB.resolves({
+                allCategories: [
+                    { type: 'spending' },
+                    { type: 'saving' },
+                    { type: 'spending' }
+                ]
+            });
+
+            await nocodbController.getCategoryTypes(req, res, next);
+
+            assert.ok(mockCategoryService.fetchCategoriesFromDB.calledOnceWith('test-user-id'));
+            assert.strictEqual(mockNocodbService.getRecords.called, false);
+            assert.deepStrictEqual(res.json.firstCall.args[0], { success: true, types: ['spending', 'saving'] });
+
+            res.json.resetHistory();
+            mockCategoryService.fetchCategoriesFromDB.resolves({ allCategories: [] });
+            await nocodbController.getCategoryTypes(req, res, next);
+            assert.deepStrictEqual(res.json.firstCall.args[0], {
+                success: true,
+                types: ['spending', 'earning', 'saving']
+            });
+        });
+    });
+
+    describe('category mutations', () => {
+        it('clears the category cache after creating a category', async () => {
+            req.body = { category_name: 'New', type: 'spending' };
+            mockNocodbService.createRecord.resolves({ Id: 2, category_name: 'New' });
+
+            await nocodbController.createCategory(req, res, next);
+
+            assert.ok(mockCategoryService.clearCategoryCache.calledOnce);
         });
     });
 

@@ -1,7 +1,8 @@
 const express = require('express');
-const { rateLimit } = require('express-rate-limit');
+const { createRateLimiter: rateLimit } = require('../middleware/rateLimiter');
 const anomalyController = require('../controllers/anomalyController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { responseCache } = require('../middleware/responseCache');
 
 const router = express.Router();
 
@@ -14,7 +15,7 @@ const apiRateLimiter = rateLimit({
 router.use(apiRateLimiter);
 router.use(authMiddleware.authenticateToken);
 
-router.get('/', anomalyController.getAnomalies);
-router.get('/advisory', anomalyController.getIntelligenceAdvisory);
+router.get('/', responseCache(), anomalyController.getAnomalies);
+router.get('/advisory', responseCache(), anomalyController.getIntelligenceAdvisory);
 
 module.exports = router;
